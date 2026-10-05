@@ -21,9 +21,9 @@ A dedicated trading card collector and vendor based in Singapore, focus on moder
 
 ## Connect with Us
 
-- **WhatsApp:** [[removed]](https://wa.me/[removed])
-- **Carousell:** [xsoonx](https://www.carousell.sg/u/xsoonx/)
-- **Facebook:** [SoonSoonTCG](https://www.facebook.com/darren.tehkoksoon)
+- **WhatsApp:** 
+- **Carousell:** 
+- **Facebook:** 
 
 ## Website
 
