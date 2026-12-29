@@ -81,3 +81,12 @@ Orders and enquiries are visible only to the signed-in owner; the public uses cr
 Security note: the new tables are protected by public.is_app_owner(), which means "any signed-in user".
 Keep Supabase Auth "Allow new users to sign up" switched OFF so only your owner account can sign in.
 Do not put the PayNow QR image inside this public repository; paste a private https image URL in the Orders settings page.
+
+2026-12-30-v02 release record: PayNow QR per order + new-order alerts
+====================================================================
+This file is only a changelog. The one action: run 2026-12-30-v02-PAYNOW-NOTIFY.sql in the Supabase SQL editor (after v01).
+Then sign in as owner and open Orders > payment settings and fill in (nothing here is stored in the repo):
+  - PayNow type + number/UEN: buyers with a confirmed order get a QR with the exact order total and the order number as reference.
+  - Telegram alerts: create a bot with @BotFather, paste its token, message the bot once, and put your chat id in "Telegram chat id".
+  - WhatsApp alerts (optional): uses the free CallMeBot service. Activate it from your WhatsApp (see callmebot.com), then enter your number and API key.
+  Alerts contain only the order code, total, delivery method and item names (no buyer contact or address). They never block an order.

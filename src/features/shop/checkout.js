@@ -1,5 +1,6 @@
 /** Shop: checkout form (delivery, buyer details, place order) and Recent orders. */
 import { validateBuyer, createOrder, fetchMyOrders, loadStoredOrders, rememberOrder } from "../../services/orders.js";
+import { buildPayNowPayload } from "../../services/paynow.js";
 
 export function register(appContext) {
   const storage = () => { try { return window.localStorage; } catch { return { getItem() { return null; }, setItem() {} }; } };
@@ -90,6 +91,25 @@ export function register(appContext) {
     });
   }
 
+  function payNowPayload(o) {
+    const p = o.payment || {};
+    return buildPayNowPayload({ proxy: { type: p.proxy_type, value: p.proxy_value }, amountSgd: o.total, reference: o.code });
+  }
+
+  function drawQrs(mount, orders) {
+    mount.querySelectorAll("[data-paynow-qr]").forEach(el => {
+      if (typeof QRCode !== "function") { el.textContent = "QR could not load. Please refresh."; return; }
+      el.innerHTML = "";
+      new QRCode(el, { text: el.dataset.paynowQr, width: 220, height: 220, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    });
+    mount.querySelectorAll("[data-copy-payment]").forEach(btn => btn.addEventListener("click", async () => {
+      const o = orders.find(x => x.code === btn.dataset.copyPayment);
+      if (!o) return;
+      const text = `Order ${o.code}\nAmount: ${appContext.formatSgd(o.total)}\nPayNow reference: ${o.code}`;
+      try { await navigator.clipboard.writeText(text); appContext.showToast("Payment details copied"); } catch { appContext.showToast("Could not copy"); }
+    }));
+  }
+
   async function mountRecentOrders(mount) {
     if (!mount) return;
     mount.innerHTML = `<h3>Recent orders</h3><p class="hint">Loading…</p>`;
@@ -107,11 +127,15 @@ export function register(appContext) {
         <div class="order-total">Delivery ${appContext.formatSgd(o.delivery_fee)} · Total <b>${appContext.formatSgd(o.total)}</b></div>
         ${o.payment ? `<div class="order-payment">
           <strong>Payment</strong>
+          <p>Pay <b>${appContext.formatSgd(o.total)}</b> by PayNow. Reference: <b>${esc(o.code)}</b></p>
           ${o.payment.instructions ? `<p>${esc(o.payment.instructions)}</p>` : ""}
-          ${/^https:\/\//i.test(o.payment.qr_url || "") ? `<img class="order-qr" src="${esc(o.payment.qr_url)}" alt="Payment QR">` : ""}
+          ${payNowPayload(o) ? `<div class="order-qr paynow-qr" data-paynow-qr="${esc(payNowPayload(o))}"></div>
+            <button type="button" class="btn-ghost" data-copy-payment="${esc(o.code)}">Copy payment details</button>`
+            : (/^https:\/\//i.test(o.payment.qr_url || "") ? `<img class="order-qr" src="${esc(o.payment.qr_url)}" alt="Payment QR">` : "")}
           ${o.payment.emergency_phone ? `<p class="hint">Emergency contact (only if needed): ${esc(o.payment.emergency_phone)}</p>` : ""}
         </div>` : (o.status === "pending" ? `<p class="hint">Waiting for confirmation. Payment details will appear here once confirmed.</p>` : "")}
       </div>`).join("");
+    drawQrs(mount, orders);
   }
 
   Object.assign(appContext, { mountCheckout, mountRecentOrders });

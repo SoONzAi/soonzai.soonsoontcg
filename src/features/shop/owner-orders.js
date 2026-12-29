@@ -3,9 +3,15 @@ export function register(appContext) {
   const esc = v => appContext.escapeHtml(String(v ?? ""));
   const STATUSES = ["pending", "confirmed", "paid", "shipped", "cancelled"];
   const SETTINGS = [
+    ["paynow_proxy_type", "PayNow type (the QR gets the exact order amount and order number)", "select"],
+    ["paynow_proxy_value", "PayNow mobile number or UEN (shown only to buyers with a confirmed order)", "input"],
     ["paynow_instructions", "Payment instructions (shown after you confirm an order)", "textarea"],
-    ["paynow_qr_url", "Payment QR image URL (https, optional)", "input"],
-    ["emergency_phone", "Emergency phone (shown only on confirmed orders)", "input"]
+    ["paynow_qr_url", "Fallback QR image URL (https, optional; used only if no PayNow number above)", "input"],
+    ["emergency_phone", "Emergency phone (shown only on confirmed orders)", "input"],
+    ["telegram_bot_token", "Telegram bot token (new-order alerts, from @BotFather)", "password"],
+    ["telegram_chat_id", "Telegram chat id to alert", "input"],
+    ["whatsapp_notify_phone", "WhatsApp number for alerts (with country code)", "input"],
+    ["callmebot_apikey", "CallMeBot API key (WhatsApp alerts)", "password"]
   ];
 
   async function applyCardEffects(order, status, opts) {
@@ -40,7 +46,9 @@ export function register(appContext) {
     const sMount = document.getElementById("ordersSettings");
     sMount.innerHTML = `<h3>Payment settings (private)</h3>` + SETTINGS.map(([k, label, kind]) => `
       <div class="field"><label for="set_${k}">${esc(label)}</label>
-      ${kind === "textarea" ? `<textarea id="set_${k}" rows="3">${esc(settings[k])}</textarea>` : `<input id="set_${k}" value="${esc(settings[k])}">`}</div>`).join("") +
+      ${kind === "textarea" ? `<textarea id="set_${k}" rows="3">${esc(settings[k])}</textarea>`
+        : kind === "select" ? `<select id="set_${k}"><option value="mobile" ${settings[k] !== "uen" ? "selected" : ""}>Mobile number</option><option value="uen" ${settings[k] === "uen" ? "selected" : ""}>UEN</option></select>`
+        : `<input id="set_${k}" type="${kind === "password" ? "password" : "text"}" autocomplete="off" value="${esc(settings[k])}">`}</div>`).join("") +
       `<button type="button" class="btn-primary" id="saveShopSettings">Save settings</button> <span class="hint" id="shopSettingsStatus"></span>`;
     document.getElementById("saveShopSettings").addEventListener("click", async () => {
       const rows = SETTINGS.map(([k]) => ({ key: k, value: document.getElementById("set_" + k).value.trim() }));
