@@ -100,3 +100,11 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
   - One Piece pictures: singles come from optcgapi.com by card code (OP13-007, P-037); boxes and packs from assets/sealed-index.json (category 68).
   - Buyback leaflet: swift tools/make-qr.swift makes the QR (WTB page, checked to scan), then python3 tools/make-buyback-leaflets.py
     regenerates assets/wtb/buyback-leaflet.png (no phone numbers; handles only).
+
+2026-12-30 v06 (pictures)
+  - Shop list: cards without a picture go to the bottom and stay hidden in the public shop until a buyer searches.
+  - Stock-picture finder: Japanese hits must be the same Pokemon (fixes Team Rocket's Mewtwo ex showing a Stadium card),
+    and cards TCGdex lists without an image now get their picture address built, only if the file really loads.
+  - Run 2026-12-30-v04-STOCK-PICTURES.sql in Supabase: adds pictures to 211 cards and replaces 9 wrong ones.
+  - Then run 2026-12-30-v05-TCGPLAYER-PICTURES.sql: 197 more pictures from TCGplayer (matched by set + number + name, clean scans, no watermark).
+    Regenerate any time with: node tools/build-tcgplayer-pictures.mjs > file.sql (reads the public card list only).

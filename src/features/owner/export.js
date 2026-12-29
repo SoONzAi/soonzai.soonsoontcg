@@ -1,6 +1,6 @@
 /** V93 beta: features/owner/export. Shared dependencies are explicit on appContext. */
 import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v05";
-import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v05";
+import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v06";
 import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 import { isSealedFormat } from "../../services/sealed.js";
 
@@ -100,7 +100,10 @@ export function register(appContext) {
   }
 
   // Matching lives in services/stock-image.js (tested). Collectr sometimes omits "(JP)", so a Japanese hit marks the card JP.
-  const stockFinder = createStockImageFinder({ fetchJson: tcgdexJson });
+  async function pictureLoads(url) {
+    try { return (await fetch(url, { method: "HEAD" })).ok; } catch { return false; }
+  }
+  const stockFinder = createStockImageFinder({ fetchJson: tcgdexJson, checkImage: pictureLoads });
   async function findStockImage(card) {
     const url = await stockFinder.findStockImage(card);
     if (url.includes("/ja/")) card.language = "JP";

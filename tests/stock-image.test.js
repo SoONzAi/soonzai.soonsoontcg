@@ -110,3 +110,33 @@ test("sharesNameWord needs a real shared word", () => {
   assert.equal(sharesNameWord("SHANKS (PREMIUM CARD COLLECTION)", "Usopp (Premium Card Collection)"), false);
   assert.equal(sharesNameWord("", "Luffy"), false);
 });
+
+test("Japanese card: a same-size set with a different card is rejected, and a card with no image field gets its picture address built", async () => {
+  const { createStockImageFinder } = await import("../src/services/stock-image.js");
+  const data = {
+    "https://api.tcgdex.net/v2/ja/sets": [{ id: "S12", cardCount: { official: 98 } }, { id: "SV10", cardCount: { official: 98 } }],
+    "https://api.tcgdex.net/v2/ja/sets/S12/125": { id: "S12-125", localId: "125", name: "大口の沼", image: "https://assets.tcgdex.net/ja/S/S12/125", set: { id: "S12", name: "パラダイムトリガー" } },
+    "https://api.tcgdex.net/v2/ja/sets/SV10/125": { id: "SV10-125", localId: "125", name: "ロケット団のミュウツーex", set: { id: "SV10", name: "ロケット団の栄光" } },
+    "https://api.tcgdex.net/v2/ja/sets/SV10": { id: "SV10", serie: { id: "SV" } },
+    "https://api.tcgdex.net/v2/ja/sets/S12": { id: "S12", serie: { id: "S" } },
+    "https://pokeapi.co/api/v2/pokemon-species/mewtwo": { names: [{ language: { name: "ja-hrkt" }, name: "ミュウツー" }] }
+  };
+  const finder = createStockImageFinder({ fetchJson: async url => data[url] ?? null });
+  const card = { name: "TEAM ROCKET'S MEWTWO EX", card_code: "125/098", language: "JP", series: "Glory Of Team Rocket", game: "Pokemon" };
+  assert.equal(await finder.findStockImage(card), "https://assets.tcgdex.net/ja/SV/SV10/125/high.webp");
+});
+
+test("a built picture address that does not load is not used", async () => {
+  const { createStockImageFinder } = await import("../src/services/stock-image.js");
+  const data = {
+    "https://api.tcgdex.net/v2/ja/sets": [{ id: "M5", cardCount: { official: 81 } }],
+    "https://api.tcgdex.net/v2/ja/sets/M5/084": { id: "M5-084", localId: "084", name: "ヒトカゲ", set: { id: "M5", name: "x" } },
+    "https://api.tcgdex.net/v2/ja/sets/M5": { id: "M5", serie: { id: "M" } },
+    "https://pokeapi.co/api/v2/pokemon-species/charmander": { names: [{ language: { name: "ja-hrkt" }, name: "ヒトカゲ" }] }
+  };
+  const card = { name: "CHARMANDER", card_code: "084/081", language: "JP", game: "Pokemon" };
+  const missing = createStockImageFinder({ fetchJson: async u => data[u] ?? null, checkImage: async () => false });
+  assert.equal(await missing.findStockImage(card), "");
+  const present = createStockImageFinder({ fetchJson: async u => data[u] ?? null, checkImage: async () => true });
+  assert.equal(await present.findStockImage(card), "https://assets.tcgdex.net/ja/M/M5/084/high.webp");
+});

@@ -1,4 +1,6 @@
 /** V93 beta: features/inventory/filtering. Shared dependencies are explicit on appContext. */
+import { arrangeByPicture } from "../../services/listing-order.js?v=2026-12-30-v06";
+
 export function register(appContext) {
   function isNewCard(card, days = 7) {
     if (!card || !card.created_at) return false;
@@ -511,6 +513,15 @@ export function register(appContext) {
         default: return a.name.localeCompare(b.name);
       }
     });
+    // Cards with no picture go to the bottom. In the public shop they stay hidden until the buyer searches.
+    const scope = appContext.listingAvailabilityScope;
+    if (sortBy !== "custom" && scope !== "sold") {
+      list = arrangeByPicture(list, {
+        hasPicture: c => appContext.getImages(c).length > 0,
+        hideNoPicture: scope === "inventory" && !appContext.isOwnerMode(),
+        searching: !!q
+      });
+    }
     return list;
   }
 

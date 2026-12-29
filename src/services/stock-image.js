@@ -2,6 +2,7 @@
 // network access (fetchJson) is injected, so the logic is testable and reusable.
 
 export const TCGDEX = "https://api.tcgdex.net/v2";
+export const ASSETS = "https://assets.tcgdex.net";
 
 export const nameKey = s => String(s || "").toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/[^a-z0-9]/g, "");
 
@@ -74,7 +75,7 @@ export function chooseOnePieceImage(card, code, entries) {
 
 const IGNORED_NAME_WORDS = /^(ex|gx|v|vmax|vstar|mega|radiant|shining|dark|light|team|rocket)$/;
 
-export function createStockImageFinder({ fetchJson }) {
+export function createStockImageFinder({ fetchJson, checkImage }) {
   const sets = {};
   const jaNames = {};
 
@@ -91,6 +92,22 @@ export function createStockImageFinder({ fetchJson }) {
     return "";
   }
 
+  // TCGdex lists many newer cards without an image field, but the picture file still exists at a fixed address.
+  const setInfo = {};
+  async function ensureImage(c, lang, setId) {
+    if (!c || c.image) return c;
+    const id = setId || c.set?.id || String(c.id || "").replace(/-[^-]+$/, "");
+    if (!id || !c.localId) return null;
+    const key = `${lang}/${id}`;
+    setInfo[key] = setInfo[key] || fetchJson(`${TCGDEX}/${lang}/sets/${encodeURIComponent(id)}`);
+    const serie = (await setInfo[key])?.serie?.id;
+    if (!serie) return null;
+    const image = `${ASSETS}/${lang}/${serie}/${id}/${c.localId}`;
+    // The newest sets have no picture file yet: only use the address if it really loads.
+    if (checkImage && !(await checkImage(`${image}/high.webp`))) return null;
+    return { ...c, image };
+  }
+
   async function lookup(card, lang) {
     const code = parseCardCode(card.card_code);
     if (!code) return "";
@@ -103,7 +120,7 @@ export function createStockImageFinder({ fetchJson }) {
       const found = await Promise.all(matching.map(async s => {
         for (const id of code.variants) {
           const c = await fetchJson(`${TCGDEX}/${lang}/sets/${s.id}/${encodeURIComponent(id)}`);
-          if (c?.image) return c;
+          if (c) { const withImage = await ensureImage(c, lang, s.id); if (withImage) return withImage; }
         }
         return null;
       }));
@@ -120,7 +137,10 @@ export function createStockImageFinder({ fetchJson }) {
         for (const id of code.variants.slice(0, 2)) {
           const r = await fetchJson(`${TCGDEX}/${lang}/cards?localId=${encodeURIComponent(id)}&name=${encodeURIComponent(w)}`);
           // the search matches numbers loosely ("8" also returns 18 and 080), so keep only the exact number
-          if (Array.isArray(r)) search.push(...r.filter(c => c?.image && code.variants.includes(String(c.localId).toUpperCase())));
+          if (Array.isArray(r)) {
+            const exact = r.filter(c => c && code.variants.includes(String(c.localId).toUpperCase()));
+            search.push(...(await Promise.all(exact.map(c => ensureImage(c, lang)))).filter(Boolean));
+          }
         }
         if (search.length) break;
       }
@@ -132,7 +152,8 @@ export function createStockImageFinder({ fetchJson }) {
       hits = filterBySet(card, hits);
     }
 
-    if (lang === "ja" && hits.length > 1) {
+    // A Japanese hit must be the same Pokemon: sets of the same size share card numbers (S12 and SV10 both have 98).
+    if (lang === "ja" && hits.length >= 1) {
       const jaName = await pokemonJaName(card.name);
       if (jaName) hits = hits.filter(c => String(c.name || "").includes(jaName));
     }
