@@ -1,4 +1,4 @@
-// Writes the SQL that gives listings without a picture the matching TCGplayer card picture.
+// Writes the SQL that gives listings without a picture (or with a TCGdex picture, which can be misnumbered) the matching TCGplayer card picture.
 // Usage: node tools/build-tcgplayer-pictures.mjs [skip-ids.json] > 2026-12-30-v05-TCGPLAYER-PICTURES.sql
 // Reads the public card list (publishable key from src/app/production-runtime.js); changes nothing by itself.
 import fs from "fs";
@@ -16,7 +16,7 @@ for (;;) {
   const r = await fetch(`${url}/rest/v1/cards?select=id,name,game,series,card_code,language,format,availability,images&offset=${off}&limit=1000`, { headers: { apikey: key, Authorization: "Bearer " + key } });
   const d = await r.json(); cards = cards.concat(d); if (d.length < 1000) break; off += 1000;
 }
-const todo = cards.filter(c => /^pok/i.test(c.game || "") && c.availability !== "WTB" && c.format !== "Sealed" && c.card_code && !(c.images || []).length && !skip.has(c.id));
+const todo = cards.filter(c => /^pok/i.test(c.game || "") && c.availability !== "WTB" && c.format !== "Sealed" && c.card_code && (!(c.images || []).length || /^https:\/\/assets\.tcgdex\.net\//.test(c.images[0])) && !skip.has(c.id));
 
 const categoryOf = c => (c.language === "JP" ? 85 : 3);
 const groupsBy = {}, productsBy = {};
@@ -36,10 +36,10 @@ for (const c of todo) {
   const img = productImageUrl(p.productId);
   const ok = await fetch(img, { method: "HEAD" }).then(r => r.ok).catch(() => false);
   if (!ok) { missed.push(c); continue; }
-  out.push(`update public.cards set images = array[${q(img)}] where id = ${q(c.id)} and coalesce(array_length(images,1),0) = 0; -- ${c.name.slice(0, 40)} ${c.card_code}`);
+  out.push(`update public.cards set images = array[${q(img)}] where id = ${q(c.id)} and (coalesce(array_length(images,1),0) = 0 or images[1] like 'https://assets.tcgdex.net/%'); -- ${c.name.slice(0, 40)} ${c.card_code}`);
 }
 console.log(["-- v05: card pictures from TCGplayer (matched by set + card number + name; every address checked to load).",
-  "-- Run in the Supabase SQL editor (owner), after v04. Each line only touches a card that still has no picture.",
+  "-- Run in the Supabase SQL editor (owner), after v04. Each line only touches a card that has no picture or a TCGdex one.",
   `-- ${out.length} cards get a picture; ${missed.length} could not be matched and stay without one.`, "begin;", ...out, "commit;", ""].join("\n"));
 console.error(`considered ${todo.length}, matched ${out.length}, missed ${missed.length}`);
 fs.writeFileSync(process.env.MISSED_OUT || "/dev/null", JSON.stringify(missed.map(c => ({ id: c.id, name: c.name, code: c.card_code, series: c.series, language: c.language }))));

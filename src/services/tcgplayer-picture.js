@@ -25,7 +25,9 @@ export function pickProduct(card, groups, productsByGroup) {
       const num = numberOf(p).split("/")[0].toUpperCase();
       if (!num || !(wantNumbers.has(num) || wantNumbers.has(num.replace(/^0+/, "")))) continue;
       const base = String(p.name || "").split(" - ")[0];
-      if (nameKey(base) !== wantName) continue;
+      const baseKey = nameKey(base);
+      // Listings often drop the card-type suffix ("Mega Gardevoir" for "Mega Gardevoir ex").
+      if (baseKey !== wantName && !["ex", "gx", "v", "vmax", "vstar"].some(sfx => baseKey === wantName + sfx)) continue;
       found.push(p);
     }
   }

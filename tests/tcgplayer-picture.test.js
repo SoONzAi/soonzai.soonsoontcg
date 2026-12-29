@@ -27,3 +27,10 @@ test("no match when the set differs, the number differs, or the name differs", (
 test("productImageUrl is the large TCGplayer picture", () => {
   assert.equal(productImageUrl(695065), "https://tcgplayer-cdn.tcgplayer.com/product/695065_in_1000x1000.jpg");
 });
+
+test("a listing named without its ex/GX suffix still finds the card, but only when the number matches", () => {
+  const g = [{ groupId: 5, name: "M1S: Mega Symphonia" }];
+  const p = { 5: [prod(30, "Mega Gardevoir ex - 087/063", "087/063", 5), prod(31, "Nincada - 007/063", "007/063", 5)] };
+  assert.equal(pickProduct({ name: "MEGA GARDEVOIR", card_code: "087/063", series: "Mega Symphonia" }, g, p).productId, 30);
+  assert.equal(pickProduct({ name: "MEGA GARDEVOIR", card_code: "007/063", series: "Mega Symphonia" }, g, p), null);
+});

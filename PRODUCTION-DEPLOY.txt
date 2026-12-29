@@ -105,6 +105,7 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
   - Shop list: cards without a picture go to the bottom and stay hidden in the public shop until a buyer searches.
   - Stock-picture finder: Japanese hits must be the same Pokemon (fixes Team Rocket's Mewtwo ex showing a Stadium card),
     and cards TCGdex lists without an image now get their picture address built, only if the file really loads.
-  - Run 2026-12-30-v04-STOCK-PICTURES.sql in Supabase: adds pictures to 211 cards and replaces 9 wrong ones.
-  - Then run 2026-12-30-v05-TCGPLAYER-PICTURES.sql: 197 more pictures from TCGplayer (matched by set + number + name, clean scans, no watermark).
-    Regenerate any time with: node tools/build-tcgplayer-pictures.mjs > file.sql (reads the public card list only).
+  - Run 2026-12-30-v05-TCGPLAYER-PICTURES.sql in Supabase FIRST: 496 cards get a clean TCGplayer picture (set + number + name match,
+    replaces TCGdex pictures too, because TCGdex files for the newest Mega sets are misnumbered, e.g. Mega Gardevoir ex 087/063).
+  - Then run 2026-12-30-v04-STOCK-PICTURES.sql: 33 more pictures from TCGdex for cards TCGplayer cannot match (older sets only).
+    Regenerate v05 any time with: node tools/build-tcgplayer-pictures.mjs > file.sql (reads the public card list only).
