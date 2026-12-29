@@ -43,9 +43,15 @@ async function findSealed(card, loadSealedIndex) {
   return m ? tcgplayerImageUrl(m.productId) : "";
 }
 
+// Boxes, decks and packs are sometimes stored as Raw with no card number.
+const SEALED_NAME = /\b(booster|box|deck|collection|tin|bundle|pack|blister|case|display|premium file|starter)\b/i;
+export function looksSealed(card) {
+  return !String(card?.card_code || "").trim() && SEALED_NAME.test(String(card?.name || ""));
+}
+
 export async function findPictureForCard(card, deps) {
   try {
-    if (isSealedFormat(card?.format)) return await findSealed(card, deps.loadSealedIndex);
+    if (isSealedFormat(card?.format) || looksSealed(card)) return await findSealed(card, deps.loadSealedIndex);
     return (await deps.findStockImage(card)) || "";
   } catch { return ""; }
 }

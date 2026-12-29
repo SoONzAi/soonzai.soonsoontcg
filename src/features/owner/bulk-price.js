@@ -1,4 +1,5 @@
 /** V93 beta: features/owner/bulk-price. Shared dependencies are explicit on appContext. */
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
 export function register(appContext){
 function priceInputValue(value){
     if(value == null || value === "" || Number(value) === 0) return "";
@@ -32,7 +33,7 @@ function renderBulkPricePage(fromInventoryTools=false){
         <div>
           <div class="eyebrow">Inventory Tools · Bulk Editing</div>
           <h2>Bulk Price Editor</h2>
-          <p>Update MYR, USD and SGD listing prices quickly. Sold archive listings are excluded to preserve their historical listed prices.</p>
+          <p>Update USD (Collectr), SGD and MYR listing prices quickly. Sold archive listings are excluded to preserve their historical listed prices.</p>
         </div>
       </div>
 
@@ -63,11 +64,11 @@ function renderBulkPricePage(fromInventoryTools=false){
             <span>Changed only</span>
           </label>
           <button type="button" class="btn-ghost bulk-price-fx-refresh" id="bulkPriceRefreshFxBtn">
-            Refresh FX Rates
+            Recalculate SGD &amp; MYR from USD
           </button>
         </div>
         <div class="bulk-price-fx-status" id="bulkPriceFxStatus">
-          Uses each listing's existing MYR price to recalculate USD and SGD. Nothing is saved until you press Save Price Changes.
+          Recalculates SGD (main price) and MYR from each listing's USD (Collectr) price at today's rate. WTB buying prices are left alone. Nothing is saved until you press Save Price Changes.
         </div>
 
         <div class="bulk-price-table-wrap">
@@ -75,9 +76,9 @@ function renderBulkPricePage(fromInventoryTools=false){
             <thead>
               <tr>
                 <th>Card</th>
-                <th>MYR</th>
-                <th>USD</th>
+                <th>USD (Collectr)</th>
                 <th>SGD</th>
+                <th>MYR</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -137,7 +138,7 @@ function renderBulkPricePage(fromInventoryTools=false){
       return editableCards.map(c=>String(c.id)).filter(isChanged);
     }
 
-    function refreshDraftFxFromMyr(rates){
+    function refreshDraftFxFromUsd(rates){
       let updated=0;
       let skipped=0;
 
@@ -146,21 +147,20 @@ function renderBulkPricePage(fromInventoryTools=false){
         const draft=drafts.get(id);
         if(!draft) return;
 
-        const myr=Number(draft.price_myr);
-        if(!Number.isFinite(myr) || myr<0 || draft.price_myr==null){
+        // WTB listings keep their exact SGD buying price: SGD is the source there, not USD.
+        if(appContext.normalizeFilterValue(card.availability)==="wtb"){
           skipped++;
           return;
         }
 
-        const usd=appContext.roundConvertedCardPrice(myr*rates.usdPerMyr);
-        const sgd=appContext.roundConvertedCardPrice(myr*rates.sgdPerMyr);
-        if(usd==null || sgd==null){
+        const converted=convertFromUsd(draft.price_usd,rates);
+        if(!converted){
           skipped++;
           return;
         }
 
-        draft.price_usd=usd;
-        draft.price_sgd=sgd;
+        draft.price_sgd=converted.sgd;
+        draft.price_myr=converted.myr;
         updated++;
       });
 
@@ -213,9 +213,9 @@ function renderBulkPricePage(fromInventoryTools=false){
                 </div>
               </div>
             </td>
-            <td><input class="bulk-price-input" data-bulk-field="price_myr" data-bulk-id="${appContext.escapeHtml(id)}" inputmode="decimal" type="number" min="0" step="0.01" value="${appContext.escapeHtml(appContext.priceInputValue(draft.price_myr))}" placeholder="—"></td>
             <td><input class="bulk-price-input" data-bulk-field="price_usd" data-bulk-id="${appContext.escapeHtml(id)}" inputmode="decimal" type="number" min="0" step="0.01" value="${appContext.escapeHtml(appContext.priceInputValue(draft.price_usd))}" placeholder="—"></td>
             <td><input class="bulk-price-input" data-bulk-field="price_sgd" data-bulk-id="${appContext.escapeHtml(id)}" inputmode="decimal" type="number" min="0" step="0.01" value="${appContext.escapeHtml(appContext.priceInputValue(draft.price_sgd))}" placeholder="—"></td>
+            <td><input class="bulk-price-input" data-bulk-field="price_myr" data-bulk-id="${appContext.escapeHtml(id)}" inputmode="decimal" type="number" min="0" step="0.01" value="${appContext.escapeHtml(appContext.priceInputValue(draft.price_myr))}" placeholder="—"></td>
             <td><span class="bulk-price-status">${appContext.escapeHtml(card.availability||"Available")}</span></td>
           </tr>
         `;
@@ -268,7 +268,7 @@ function renderBulkPricePage(fromInventoryTools=false){
           return;
         }
 
-        const {updated,skipped}=refreshDraftFxFromMyr(rates);
+        const {updated,skipped}=refreshDraftFxFromUsd(rates);
         renderRows();
 
         const sourceState=rates.cacheState==="stale"
@@ -277,13 +277,13 @@ function renderBulkPricePage(fromInventoryTools=false){
 
         if(fxStatus){
           fxStatus.textContent=
-            `Updated ${updated} listing${updated===1?"":"s"} from MYR · ${skipped} without MYR skipped · ${sourceState} rate · ${appContext.fxRateDateLabel(rates)}. Review changes, then press Save Price Changes.`;
+            `Updated ${updated} listing${updated===1?"":"s"} from USD · ${skipped} skipped (no USD price or WTB) · ${sourceState} rate · ${appContext.fxRateDateLabel(rates)}. Review changes, then press Save Price Changes.`;
         }
 
         appContext.showToast(
           updated
             ? `FX refreshed for ${updated} listing${updated===1?"":"s"}`
-            : "No listings with MYR prices to update"
+            : "No listings with USD prices to update"
         );
       }catch(error){
         console.error("Bulk FX refresh error:",error);
@@ -302,7 +302,7 @@ function renderBulkPricePage(fromInventoryTools=false){
       });
       renderRows();
       if(fxStatus){
-        fxStatus.textContent="Uses each listing's existing MYR price to recalculate USD and SGD. Nothing is saved until you press Save Price Changes.";
+        fxStatus.textContent="Recalculates SGD (main price) and MYR from each listing's USD (Collectr) price at today's rate. WTB buying prices are left alone. Nothing is saved until you press Save Price Changes.";
       }
       appContext.showToast("Unsaved price changes cleared");
     });

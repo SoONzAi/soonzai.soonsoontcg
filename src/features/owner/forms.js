@@ -1,3 +1,4 @@
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
 /** V93 beta: features/owner/forms. Shared dependencies are explicit on appContext. */
 import { SEALED_PRODUCT_TYPES, isSealedFormat } from "../../services/sealed.js";
 export function register(appContext) {
@@ -270,16 +271,16 @@ export function register(appContext) {
       </div>
       <div class="field-row">
         <div class="field">
-          <label for="${p}PriceMYR">Price (MYR) <span class="field-required-note">required*</span></label>
-          <input type="number" id="${p}PriceMYR" min="0" step="0.01" inputmode="decimal" placeholder="Enter MYR price">
+          <label for="${p}PriceUSD">Price (USD, Collectr) <span class="field-required-note">required*</span></label>
+          <input type="number" id="${p}PriceUSD" min="0" step="0.01" inputmode="decimal" placeholder="Enter USD price">
         </div>
         <div class="field">
-          <label for="${p}PriceUSD">Price (USD) <span class="field-optional">(auto from MYR · rounded)</span></label>
-          <input type="number" id="${p}PriceUSD" min="0" step="0.01" inputmode="decimal" placeholder="Auto converted">
-        </div>
-        <div class="field">
-          <label for="${p}PriceSGD">Price (SGD) <span class="field-optional">(auto from MYR · rounded)</span></label>
+          <label for="${p}PriceSGD">Price (SGD) <span class="field-optional">(main price · auto from USD · rounded)</span></label>
           <input type="number" id="${p}PriceSGD" min="0" step="0.01" inputmode="decimal" placeholder="Auto converted">
+        </div>
+        <div class="field">
+          <label for="${p}PriceMYR">Price (MYR) <span class="field-optional">(auto from USD · rounded)</span></label>
+          <input type="number" id="${p}PriceMYR" min="0" step="0.01" inputmode="decimal" placeholder="Auto converted">
         </div>
       </div>
       <div class="fx-auto-rate" id="${p}FxRateStatus" aria-live="polite">
@@ -1325,23 +1326,23 @@ export function register(appContext) {
     return rounded == null ? "" : String(rounded);
   }
 
-  function applyMyrConversionToFields(p, rates) {
+  function applyUsdConversionToFields(p, rates) {
     const myr = appContext.$(p + "PriceMYR");
     const usd = appContext.$(p + "PriceUSD");
     const sgd = appContext.$(p + "PriceSGD");
     if (!myr || !usd || !sgd || !rates) return false;
 
-    const myrValue = Number(myr.value);
-    if (!Number.isFinite(myrValue) || myrValue < 0 || myr.value.trim() === "") {
-      if (usd.dataset.fxAuto === "1") usd.value = "";
+    const converted = convertFromUsd(usd.value.trim(), rates);
+    if (!converted) {
       if (sgd.dataset.fxAuto === "1") sgd.value = "";
+      if (myr.dataset.fxAuto === "1") myr.value = "";
       return false;
     }
 
-    usd.value = appContext.convertedPriceValue(myrValue, rates.usdPerMyr);
-    sgd.value = appContext.convertedPriceValue(myrValue, rates.sgdPerMyr);
-    usd.dataset.fxAuto = "1";
+    sgd.value = String(converted.sgd);
+    myr.value = String(converted.myr);
     sgd.dataset.fxAuto = "1";
+    myr.dataset.fxAuto = "1";
     return true;
   }
 
@@ -1358,7 +1359,7 @@ export function register(appContext) {
     }
 
     if (!rates) {
-      text.textContent = "Live conversion unavailable. Enter MYR; USD/SGD can be entered manually.";
+      text.textContent = "Live conversion unavailable. Enter the USD price; SGD/MYR can be entered manually.";
       return;
     }
 
@@ -1367,7 +1368,7 @@ export function register(appContext) {
       : (rates.cacheState === "fresh" ? "cached today" : "latest");
 
     text.textContent =
-      `1 MYR ≈ USD ${Number(rates.usdPerMyr).toFixed(4)} · SGD ${Number(rates.sgdPerMyr).toFixed(4)} · auto prices never round down; round up to 50, or up to the next 100 when within ${appContext.FX_CLEAN_HUNDRED_TOLERANCE} · ${sourceState} · ${appContext.fxRateDateLabel(rates)}`;
+      `1 USD ≈ SGD ${(Number(rates.sgdPerMyr) / Number(rates.usdPerMyr)).toFixed(4)} · MYR ${(1 / Number(rates.usdPerMyr)).toFixed(4)} · auto prices never round down (under 10 to a whole unit, otherwise up to the next 10) · ${sourceState} · ${appContext.fxRateDateLabel(rates)}`;
   }
 
   function wireAutoCurrencyConversion(p) {
@@ -1378,13 +1379,13 @@ export function register(appContext) {
     if (!myr || !usd || !sgd) return;
 
     let currentRates = null;
-    let myrTouched = false;
-    let manualUsd = false;
+    let usdTouched = false;
     let manualSgd = false;
+    let manualMyr = false;
 
     const applyCurrentRates = () => {
-      if (!currentRates || myr.value.trim() === "") return false;
-      return appContext.applyMyrConversionToFields(p, currentRates);
+      if (!currentRates || usd.value.trim() === "") return false;
+      return appContext.applyUsdConversionToFields(p, currentRates);
     };
 
     const loadRates = async (force = false, { applyExisting = true } = {}) => {
@@ -1398,12 +1399,12 @@ export function register(appContext) {
       currentRates = rates;
       appContext.updateFxRateStatus(p, rates);
 
-      // Existing MYR is checked when Add/Edit opens. This changes only
+      // Existing USD is checked when Add/Edit opens. This changes only
       // unsaved form values and never writes until the owner presses Save.
-      if (rates && applyExisting && myr.value.trim() !== "" && !manualUsd && !manualSgd && (force || usd.value.trim() === "" || sgd.value.trim() === "")) {
-        appContext.applyMyrConversionToFields(p, rates);
-      } else if (rates && myrTouched && myr.value.trim() !== "") {
-        appContext.applyMyrConversionToFields(p, rates);
+      if (rates && applyExisting && usd.value.trim() !== "" && !manualSgd && !manualMyr && (force || sgd.value.trim() === "" || myr.value.trim() === "")) {
+        appContext.applyUsdConversionToFields(p, rates);
+      } else if (rates && usdTouched && usd.value.trim() !== "") {
+        appContext.applyUsdConversionToFields(p, rates);
       }
 
       if (refresh) {
@@ -1413,31 +1414,26 @@ export function register(appContext) {
       return rates;
     };
 
-    myr.addEventListener("input", () => {
-      myrTouched = true;
-      manualUsd = false;
+    usd.addEventListener("input", () => {
+      usdTouched = true;
       manualSgd = false;
+      manualMyr = false;
 
-      if (myr.value.trim() === "") {
-        if (usd.dataset.fxAuto === "1") usd.value = "";
+      if (usd.value.trim() === "") {
         if (sgd.dataset.fxAuto === "1") sgd.value = "";
+        if (myr.dataset.fxAuto === "1") myr.value = "";
         return;
       }
 
       if (currentRates) applyCurrentRates();
     });
 
-    myr.addEventListener("change", async () => {
-      myrTouched = true;
-      manualUsd = false;
+    usd.addEventListener("change", async () => {
+      usdTouched = true;
       manualSgd = false;
+      manualMyr = false;
       if (!currentRates) currentRates = await loadRates(false, { applyExisting: false });
       if (currentRates) applyCurrentRates();
-    });
-
-    usd.addEventListener("input", () => {
-      manualUsd = true;
-      usd.dataset.fxAuto = "0";
     });
 
     sgd.addEventListener("input", () => {
@@ -1445,12 +1441,17 @@ export function register(appContext) {
       sgd.dataset.fxAuto = "0";
     });
 
+    myr.addEventListener("input", () => {
+      manualMyr = true;
+      myr.dataset.fxAuto = "0";
+    });
+
     refresh?.addEventListener("click", async () => {
-      manualUsd = false;
       manualSgd = false;
+      manualMyr = false;
       currentRates = await loadRates(true, { applyExisting: false });
-      if (currentRates && myr.value.trim() !== "") {
-        myrTouched = true;
+      if (currentRates && usd.value.trim() !== "") {
+        usdTouched = true;
         applyCurrentRates();
       }
     });
@@ -1458,15 +1459,15 @@ export function register(appContext) {
     loadRates(false, { applyExisting: true });
   }
 
-  async function ensureMyrConversionBeforeSave(p) {
+  async function ensureUsdConversionBeforeSave(p) {
     const myr = appContext.$(p + "PriceMYR");
     const usd = appContext.$(p + "PriceUSD");
     const sgd = appContext.$(p + "PriceSGD");
-    if (!myr || !usd || !sgd || myr.value.trim() === "") return true;
+    if (!myr || !usd || !sgd || usd.value.trim() === "") return true;
 
     // If both converted fields already contain values, do not overwrite a
     // deliberate manual adjustment just before saving.
-    if (usd.value.trim() !== "" && sgd.value.trim() !== "") return true;
+    if (sgd.value.trim() !== "" && myr.value.trim() !== "") return true;
 
     const rates = await appContext.fetchCurrentMyrFxRates(false);
     if (!rates) {
@@ -1474,7 +1475,7 @@ export function register(appContext) {
       return true;
     }
 
-    appContext.applyMyrConversionToFields(p, rates);
+    appContext.applyUsdConversionToFields(p, rates);
     appContext.updateFxRateStatus(p, rates);
     return true;
   }
@@ -1487,30 +1488,30 @@ export function register(appContext) {
     if (!availability) return;
 
     let hint = appContext.$(p + "NfsPriceHint");
-    if (!hint && myr?.closest(".field-row")) {
+    if (!hint && usd?.closest(".field-row")) {
       hint = document.createElement("div");
       hint.id = p + "NfsPriceHint";
       hint.className = "nfs-price-hint";
       hint.hidden = true;
-      hint.textContent = "Collection (NFS) can be saved without a price. If you enter MYR anyway, USD and SGD will still be converted automatically.";
-      myr.closest(".field-row").insertAdjacentElement("afterend", hint);
+      hint.textContent = "Collection (NFS) can be saved without a price. If you enter USD anyway, SGD and MYR will still be converted automatically.";
+      usd.closest(".field-row").insertAdjacentElement("afterend", hint);
     }
 
     const sync = () => {
       const isNfs = appContext.normalizeFilterValue(availability.value) === "collection (nfs)";
 
-      if (myr) {
-        myr.required = !isNfs;
-        myr.closest(".field")?.classList.toggle("nfs-optional-price", isNfs);
+      if (usd) {
+        usd.required = !isNfs;
+        usd.closest(".field")?.classList.toggle("nfs-optional-price", isNfs);
       }
 
-      [usd, sgd].forEach(input => {
+      [myr, sgd].forEach(input => {
         if (!input) return;
         input.required = false;
         input.closest(".field")?.classList.toggle("nfs-optional-price", isNfs);
       });
 
-      const requiredNote = myr?.closest(".field")?.querySelector(".field-required-note");
+      const requiredNote = usd?.closest(".field")?.querySelector(".field-required-note");
       if (requiredNote) {
         requiredNote.textContent = isNfs ? "optional for NFS" : "required*";
         requiredNote.classList.toggle("is-optional", isNfs);
@@ -1666,7 +1667,7 @@ export function register(appContext) {
     };
   }
 
-  Object.assign(appContext, { wireGameCombobox, normalizeYearValue, isValidYearValue, normalizePriceNegotiability, priceNegotiabilityFromNotes, stripPriceNegotiabilityMarker, notesWithPriceNegotiability, fieldsTemplate, wireImageControls, gradingRowHTML, wireGradingControls, validMyrFxRates, readCachedMyrFxRates, saveCachedMyrFxRates, fetchCurrentMyrFxRates, fxRateDateLabel, roundConvertedCardPrice, convertedPriceValue, applyMyrConversionToFields, updateFxRateStatus, wireAutoCurrencyConversion, ensureMyrConversionBeforeSave, wireAvailabilityPriceState, invalidFieldLabel, reportFirstInvalidField, wireSoldDateField, wireAutoCapitalization, populateFields, collectFields });
+  Object.assign(appContext, { wireGameCombobox, normalizeYearValue, isValidYearValue, normalizePriceNegotiability, priceNegotiabilityFromNotes, stripPriceNegotiabilityMarker, notesWithPriceNegotiability, fieldsTemplate, wireImageControls, gradingRowHTML, wireGradingControls, validMyrFxRates, readCachedMyrFxRates, saveCachedMyrFxRates, fetchCurrentMyrFxRates, fxRateDateLabel, roundConvertedCardPrice, convertedPriceValue, applyUsdConversionToFields, updateFxRateStatus, wireAutoCurrencyConversion, ensureUsdConversionBeforeSave, wireAvailabilityPriceState, invalidFieldLabel, reportFirstInvalidField, wireSoldDateField, wireAutoCapitalization, populateFields, collectFields });
 }
 
 /** State and event initialization; called in preserved startup order. */

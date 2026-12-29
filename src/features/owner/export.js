@@ -1,5 +1,7 @@
 /** V93 beta: features/owner/export. Shared dependencies are explicit on appContext. */
-import { findPictureForCard as findPictureForCardService } from "../../services/picture-finder.js";
+import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v04";
+import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v04";
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
 import { isSealedFormat } from "../../services/sealed.js";
 
 export function register(appContext) {
@@ -45,7 +47,8 @@ export function register(appContext) {
     const marketKey = Object.keys(row).find(k => /^market price/i.test(k));
     const market = Number(row[marketKey]);
     const usd = Number.isFinite(market) && market > 0 ? roundUp(market * 1.1) : null;
-    const myr = usd == null ? null : roundUp(usd / rates.usdPerMyr);
+    const converted = usd == null ? null : convertFromUsd(usd, rates);
+    const myr = converted ? converted.myr : null;
     const gradeMatch = /^(PSA|BGS|CGC|TAG|SGC|ACE|ARS)\s+([\d.]+)/i.exec(row["Grade"] || "");
     const stripJp = v => String(v || "").replace(/\s*\(JP\)\s*/gi, " ").replace(/\s+/g, " ").trim();
     const card = {
@@ -64,7 +67,7 @@ export function register(appContext) {
       qty: Math.max(1, parseInt(row["Quantity"], 10) || 1),
       price_usd: usd,
       price_myr: myr,
-      price_sgd: myr == null ? null : roundUp(usd * rates.sgdPerMyr / rates.usdPerMyr),
+      price_sgd: converted ? converted.sgd : null,
       notes: "Price terms: Negotiable",
       images: [],
       grading: gradeMatch ? [{ company: gradeMatch[1].toUpperCase(), grade: String(Number(gradeMatch[2])) }] : [],
@@ -86,9 +89,7 @@ export function register(appContext) {
   }
 
   // Stock images from TCGdex for low-value raw listings without photos.
-  const TCGDEX = "https://api.tcgdex.net/v2";
   const STOCK_MAX_USD = 500000;
-  const tcgdexSets = {};
 
   async function tcgdexJson(url) {
     try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; }
@@ -98,50 +99,10 @@ export function register(appContext) {
     return /^pok/i.test(card.game || "") && appContext.normalizeFilterValue(appContext.effectiveFormat(card)) === "raw" && !(Array.isArray(card.grading) && card.grading.some(g => g && g.company)) && Number(card.price_usd) > 0 && Number(card.price_usd) <= STOCK_MAX_USD && card._images_loaded !== false && !appContext.getImages(card).length;
   }
 
-  // English Pokemon name -> Japanese (PokeAPI)
-  const jaNames = {};
-  async function pokemonJaName(name) {
-    const words = String(name || "").toLowerCase().replace(/'s\b/g, "").split(/[^a-z0-9-]+/);
-    for (const w of words) {
-      if (!w || /^\d+$/.test(w) || /^(ex|gx|v|vmax|vstar|mega|radiant|shining|dark|light|team|rocket)$/.test(w)) continue;
-      if (!(w in jaNames)) {
-        const s = await tcgdexJson(`https://pokeapi.co/api/v2/pokemon-species/${w}`);
-        jaNames[w] = (s?.names || []).find(n => n.language?.name === "ja-hrkt" || n.language?.name === "ja")?.name || "";
-      }
-      if (jaNames[w]) return jaNames[w];
-    }
-    return "";
-  }
-
-  // Match by set card total
-  async function lookupStock(card, lang) {
-    const [localId, total] = String(card.card_code || "").trim().toUpperCase().split("/");
-    if (!localId) return "";
-    const key = s => String(s || "").toLowerCase().replace(/\s*[\(\[].*?[\)\]]/g, "").replace(/[^a-z0-9]/g, "");
-    let hits = [];
-    if (/^\d+$/.test(total || "")) {
-      tcgdexSets[lang] = tcgdexSets[lang] || tcgdexJson(`${TCGDEX}/${lang}/sets`);
-      const sets = ((await tcgdexSets[lang]) || []).filter(s => s.cardCount?.official === Number(total));
-      hits = (await Promise.all(sets.map(s => tcgdexJson(`${TCGDEX}/${lang}/sets/${s.id}/${localId}`)))).filter(c => c?.image);
-    }
-    else if (lang === "en") {
-      const first = String(card.name || "").split(/\s+/)[0];
-      hits = ((await tcgdexJson(`${TCGDEX}/en/cards?localId=${encodeURIComponent(localId)}&name=${encodeURIComponent(first)}`)) || []).filter(c => c?.image);
-    }
-    if (lang === "en") {
-      hits = hits.filter(c => key(card.name).includes(key(c.name)) || key(c.name).includes(key(card.name)));
-    }
-    if (lang === "ja" && hits.length) {
-      const jaName = await pokemonJaName(card.name);
-      if (jaName) hits = hits.filter(c => String(c.name || "").includes(jaName));
-    }
-    return hits.length === 1 ? `${hits[0].image}/high.webp` : "";
-  }
-
-  // Collectr sometimes omits "(JP)"
+  // Matching lives in services/stock-image.js (tested). Collectr sometimes omits "(JP)", so a Japanese hit marks the card JP.
+  const stockFinder = createStockImageFinder({ fetchJson: tcgdexJson });
   async function findStockImage(card) {
-    const first = card.language === "JP" ? "ja" : "en";
-    const url = (await lookupStock(card, first)) || (await lookupStock(card, first === "ja" ? "en" : "ja"));
+    const url = await stockFinder.findStockImage(card);
     if (url.includes("/ja/")) card.language = "JP";
     return url;
   }
@@ -351,11 +312,12 @@ export function register(appContext) {
         <section class="panel export-owner-card">
           <div class="eyebrow">CSV Import</div> 
           <h3>Bulk Add from Collectr CSV</h3>
-          <p>Adds each rom as a live, Available listing without photos. Cards already in inventory (sane name, number and grade) are skipped.</p>
+          <p>Adds each row as a live, Available listing without photos. Cards already in inventory (same name, number and grade) are skipped unless you tick the update box below.</p>
           
           <div class="field">
             <input type="file" id="importCsvFile" accept=".csv,text/csv">
           </div>
+          <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateExisting"><span>Also update prices of listings already in stock (Available / Reserved) from this CSV's Collectr market price</span></label>
           <button type="button" class="btn-primary" id="importCsvBtn">Import CSV</button>
           <div class="hint" id="importCsvStatus"></div>
           <p> Raw Pokemon cards listed at USD ${STOCK_MAX_USD} or less get a TCGdex stock image automatically. Use the button below for cards already listed.</p>
@@ -400,6 +362,9 @@ export function register(appContext) {
       const importKey = c => `${String(c.name || "").toUpperCase()}|${String(c.card_code || "").toUpperCase()}|${exportGradingText(c)}|${c.availability === "WTB" ? "WTB" : ""}`;
       const existing = new Set(appContext.cards.map(importKey));
       const existingWtb = new Map(appContext.cards.filter(c => c.availability === "WTB").map(c => [importKey(c), c]));
+      const updateExisting = appContext.$("importUpdateExisting")?.checked === true;
+      const existingStock = new Map(appContext.cards.filter(c => ["available", "reserved"].includes(appContext.normalizeFilterValue(c.availability))).map(c => [importKey(c), c]));
+      let stockRepriced = 0;
       const btn = appContext.$("importCsvBtn");
       btn.disabled = true;
       let added = 0, skipped = 0, failed = 0, stocked = 0, repriced = 0, unchanged = 0;
@@ -418,6 +383,17 @@ export function register(appContext) {
           status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
           continue;
         }
+        // Existing in-stock listing: only when the owner ticked the box, refresh SGD/MYR/USD from the new Collectr price.
+        const inStock = updateExisting && card.availability !== "WTB" ? existingStock.get(importKey(card)) : null;
+        if (inStock && card.price_usd != null) {
+          if (Number(inStock.price_usd ?? inStock.price) !== Number(card.price_usd) || Number(inStock.price_sgd) !== Number(card.price_sgd)) {
+            await appContext.ensureCardImagesLoaded(inStock);
+            const saved = await appContext.updateCardStorage({ ...inStock, price_sgd: card.price_sgd, price_myr: card.price_myr, price_usd: card.price_usd, price: card.price_usd });
+            if (saved) { Object.assign(inStock, saved); stockRepriced++; } else failed++;
+          } else unchanged++;
+          status.textContent = `Importing... ${added + skipped + failed + repriced + stockRepriced + unchanged} /${rows.length}`;
+          continue;
+        }
         if (!card.name || !card.game || existing.has(importKey(card))) { skipped++; continue; }
         if (needStockImage(card)) {
           const image = await findStockImage(card);
@@ -429,8 +405,8 @@ export function register(appContext) {
         status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
       }
       btn.disabled = false;
-      status.textContent = `Done: ${added} added (${stocked} with stock image), ${repriced} WTB prices updated, ${unchanged} WTB unchanged, ${skipped} skipped, ${failed} failed.`;
-      appContext.showToast(`CSV import ${added} added · ${repriced} repriced`);
+      status.textContent = `Done: ${added} added (${stocked} with stock image), ${repriced} WTB prices updated, ${stockRepriced} in-stock prices updated, ${unchanged} unchanged, ${skipped} skipped, ${failed} failed.`;
+      appContext.showToast(`CSV import ${added} added · ${repriced + stockRepriced} repriced`);
     });
 
     appContext.$("fillStockImagesBtn").addEventListener("click", async () => {
@@ -463,7 +439,7 @@ export function register(appContext) {
     appContext.$("fillSealedImagesBtn").addEventListener("click", async () => {
       if (!appContext.requireOwner("fill sealed pictures")) return;
       const status = appContext.$("fillSealedImagesStatus");
-      const targets = appContext.cards.filter(c => isSealedFormat(appContext.effectiveFormat(c)) && c._images_loaded !== false && !appContext.getImages(c).length);
+      const targets = appContext.cards.filter(c => (isSealedFormat(appContext.effectiveFormat(c)) || looksSealed(c)) && c._images_loaded !== false && !appContext.getImages(c).length);
       if (!targets.length) { status.textContent = "No sealed listings without photos."; return; }
       if (!window.confirm(`Look up pictures for ${targets.length} sealed listings?`)) return;
       const btn = appContext.$("fillSealedImagesBtn");

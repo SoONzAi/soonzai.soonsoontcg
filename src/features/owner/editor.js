@@ -136,7 +136,7 @@ appContext.editForm.addEventListener("submit", async (e)=>{
       return;
     }
 
-    await appContext.ensureMyrConversionBeforeSave("edit");
+    await appContext.ensureUsdConversionBeforeSave("edit");
     if(!appContext.requireOwner()) return;
 
     const id = appContext.$("editId").value;

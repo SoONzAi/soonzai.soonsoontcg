@@ -46,7 +46,7 @@ function renderAddPage(){
         return;
       }
 
-      await appContext.ensureMyrConversionBeforeSave("add");
+      await appContext.ensureUsdConversionBeforeSave("add");
 
       if(!form.checkValidity()){
         const field=appContext.reportFirstInvalidField(form);

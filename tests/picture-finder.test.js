@@ -34,3 +34,13 @@ test("matchSealedProduct requires the same product type (box vs pack)", () => {
   assert.equal(matchSealedProduct("Surging Sparks Booster Pack", products), null);
   assert.equal(matchSealedProduct("Surging Sparks Booster Box", products).productId, 1);
 });
+
+import { looksSealed } from "../src/services/picture-finder.js";
+test("looksSealed spots boxes and packs stored without a card number", () => {
+  assert.equal(looksSealed({ name: "ABYSS EYE BOOSTER PACK", card_code: "" }), true);
+  assert.equal(looksSealed({ name: "CHAMPION'S PATH COLLECTION [HATTERENE V]", card_code: "" }), true);
+  assert.equal(looksSealed({ name: "DELUXE BATTLE DECK [NINETALES EX]" }), true);
+  assert.equal(looksSealed({ name: "Pikachu", card_code: "025/165" }), false);
+  assert.equal(looksSealed({ name: "Booster Box", card_code: "025/165" }), false);
+  assert.equal(looksSealed({ name: "Pikachu", card_code: "" }), false);
+});
