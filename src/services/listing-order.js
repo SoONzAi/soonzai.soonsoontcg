@@ -8,3 +8,10 @@ export function arrangeByPicture(list, { hasPicture, hideNoPicture = false, sear
   if (hideNoPicture && !searching) return withPic;
   return withPic.concat(without);
 }
+
+/** The sort a list opens with. The WTB list goes cheapest first: those are the cards people most often have to trade in. */
+export function defaultSortFor(scope) {
+  if (scope === "sold") return "recent-sold";
+  if (scope === "wtb") return "price-low";
+  return scope === "inventory" || scope === "collection" ? "custom" : "name";
+}

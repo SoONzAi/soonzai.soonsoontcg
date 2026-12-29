@@ -1,5 +1,5 @@
 /** V93 beta: features/inventory/filtering. Shared dependencies are explicit on appContext. */
-import { arrangeByPicture } from "../../services/listing-order.js?v=2026-12-30-v06";
+import { arrangeByPicture } from "../../services/listing-order.js?v=2026-12-30-v07";
 
 export function register(appContext) {
   function isNewCard(card, days = 7) {

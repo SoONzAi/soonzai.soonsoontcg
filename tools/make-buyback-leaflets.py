@@ -27,8 +27,8 @@ LEAFLETS = {
         title="BUYBACK",
         subtitle="Slabs & singles, vintage to modern",
         columns=[
-            dict(name="VINTAGE", cards=[70, 57], lines=["Base · Jungle · Fossil · Neo", "e-Series & early Japanese", "Holos, promos, PSA 10 slabs"]),
-            dict(name="MODERN", cards=[87, 147], lines=["SV · SWSH · Sun & Moon · Mega", "Alt Arts · SAR / SIR · promos", "PSA / BGS / CGC slabs"]),
+            dict(name="VINTAGE", cards=[70, 57], lines=["Base · Jungle · Fossil · Neo", "e-Series & early Japanese", "Holos, promos, PSA / BGS slabs"]),
+            dict(name="MODERN", cards=[87, 147], lines=["SV · SWSH · Sun & Moon · Mega", "Alt Arts · SAR / SIR · promos", "PSA slabs"]),
         ],
         pills=["GRADED SLABS", "RAW SINGLES", "FAST QUOTES"],
     ),

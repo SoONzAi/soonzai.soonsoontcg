@@ -24,3 +24,12 @@ test("does not mutate the input", () => {
   arrangeByPicture(input, { hasPicture: hasPic });
   assert.equal(ids(input), "a,b");
 });
+
+import { defaultSortFor } from "../src/services/listing-order.js";
+test("WTB list opens cheapest first; other lists keep their usual default", () => {
+  assert.equal(defaultSortFor("wtb"), "price-low");
+  assert.equal(defaultSortFor("sold"), "recent-sold");
+  assert.equal(defaultSortFor("inventory"), "custom");
+  assert.equal(defaultSortFor("collection"), "custom");
+  assert.equal(defaultSortFor("reserved"), "name");
+});

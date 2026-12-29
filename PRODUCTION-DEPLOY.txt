@@ -109,3 +109,9 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
     replaces TCGdex pictures too, because TCGdex files for the newest Mega sets are misnumbered, e.g. Mega Gardevoir ex 087/063).
   - Then run 2026-12-30-v04-STOCK-PICTURES.sql: 33 more pictures from TCGdex for cards TCGplayer cannot match (older sets only).
     Regenerate v05 any time with: node tools/build-tcgplayer-pictures.mjs > file.sql (reads the public card list only).
+
+2026-12-30 v07 (eras + WTB order)
+  - WTB page opens cheapest first (Price: Lowest -> Highest); buyers can still change the sort.
+  - Era tags: Vintage = up to e-Series, Mid-Era = ADV to XY, Modern = Sun & Moon onwards (worked out from each set's release date).
+    Run 2026-12-30-v06-ERA-TAGS.sql in Supabase: 238 listings change (e.g. WOTC promos, Neo, Gym, Skyridge were Modern -> now Vintage).
+    assets/wtb.csv already carries the new Era column (re-import it). Regenerate any time: node tools/build-era-sql.mjs [--csv] > file.sql

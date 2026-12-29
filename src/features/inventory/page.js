@@ -1,4 +1,6 @@
 /** V93 beta: features/inventory/page. Shared dependencies are explicit on appContext. */
+import { defaultSortFor } from "../../services/listing-order.js?v=2026-12-30-v07";
+
 export function register(appContext) {
   function syncQuickFilterUI() {
     const wrap = appContext.$("quickFilters");
@@ -333,10 +335,10 @@ export function register(appContext) {
 
           <div class="overview-select" id="sortByWrap">
             <button type="button" class="overview-select-btn" id="sortByBtn">
-              <span>${scope === "sold" ? "Sort: Recently Sold" : "Sort: Newest Added"}</span><i></i>
+              <span>${scope === "sold" ? "Sort: Recently Sold" : (scope === "wtb" ? "Price: Lowest → Highest" : "Sort: Newest Added")}</span><i></i>
             </button>
             <div class="overview-select-menu" id="sortByMenu" hidden></div>
-            <input type="hidden" id="sortBy" value="${scope === "sold" ? "recent-sold" : "newest"}">
+            <input type="hidden" id="sortBy" value="${scope === "sold" ? "recent-sold" : (scope === "wtb" ? "price-low" : "newest")}">
           </div>
 
           ${!isCollection ? `
@@ -886,11 +888,7 @@ export function register(appContext) {
               ? ["custom", "name", "name-desc", "newest", "oldest", "year-new", "year-old", "grade-high", "grade-low", "price-low", "price-high"]
               : ["name", "name-desc", "newest", "oldest", "year-new", "year-old", "grade-high", "grade-low", "price-low", "price-high"]))
       );
-      const defaultSort = appContext.listingAvailabilityScope === "sold"
-        ? "recent-sold"
-        : (["inventory", "collection"].includes(appContext.listingAvailabilityScope)
-          ? "custom"
-          : "name");
+      const defaultSort = defaultSortFor(appContext.listingAvailabilityScope);
       const sort = appContext.safeUrlFilterText(params.get("sort"), 24);
       appContext.$("sortBy").value = allowedSort.has(sort) ? sort : defaultSort;
       const sortLabel = {
@@ -2437,18 +2435,14 @@ export function register(appContext) {
         if (btn) btn.querySelector("span").textContent = label;
       });
 
-      const defaultSort = appContext.listingAvailabilityScope === "sold"
-        ? "recent-sold"
-        : (["inventory", "collection"].includes(appContext.listingAvailabilityScope)
-          ? "custom"
-          : "name");
+      const defaultSort = defaultSortFor(appContext.listingAvailabilityScope);
       appContext.$("sortBy").value = defaultSort;
       appContext.$("sortByBtn").querySelector("span").textContent =
         defaultSort === "recent-sold"
           ? "Sort: Recently Sold"
           : (defaultSort === "newest"
             ? "Newest Added"
-            : (defaultSort === "custom" ? "Custom Order" : "Name: A → Z"));
+            : (defaultSort === "custom" ? "Custom Order" : (defaultSort === "price-low" ? "Price: Lowest → Highest" : "Name: A → Z")));
 
       appContext.activeQuickFilter = "all";
       Object.values(appContext.pillFilterState).forEach(set => set.clear());
