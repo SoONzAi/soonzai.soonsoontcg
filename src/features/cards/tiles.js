@@ -120,6 +120,7 @@ function cardTileHTML(c, renderIndex=999){
           </div>
 
           ${appContext.cardPriceDisplayHTML(c)}
+          ${appContext.addToCartButtonHtml(c)}
           ${appContext.highValueContactAlertHTML(c,true)}
 
           ${(() => {

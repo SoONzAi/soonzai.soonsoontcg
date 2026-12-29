@@ -1,4 +1,7 @@
 /** V93 beta: features/owner/export. Shared dependencies are explicit on appContext. */
+import { findPictureForCard as findPictureForCardService } from "../../services/picture-finder.js";
+import { isSealedFormat } from "../../services/sealed.js";
+
 export function register(appContext) {
   function csvEscape(value) {
     const s = String(value ?? "");
@@ -141,6 +144,18 @@ export function register(appContext) {
     const url = (await lookupStock(card, first)) || (await lookupStock(card, first === "ja" ? "en" : "ja"));
     if (url.includes("/ja/")) card.language = "JP";
     return url;
+  }
+
+  // Sealed products: TCGplayer image via assets/sealed-index.json (built from tcgcsv.com); anything else falls back to the TCGdex stock lookup.
+  let sealedIndexPromise;
+  async function loadSealedIndex(category) {
+    sealedIndexPromise = sealedIndexPromise || fetch(new URL("../../../assets/sealed-index.json", import.meta.url)).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const rows = (await sealedIndexPromise)[String(category)] || [];
+    return rows.map(r => ({ productId: r.id, name: r.n, groupName: r.g }));
+  }
+
+  function findPictureForCard(card) {
+    return findPictureForCardService(card, { loadSealedIndex, findStockImage });
   }
 
   function exportGradingText(card) {
@@ -346,6 +361,9 @@ export function register(appContext) {
           <p> Raw Pokemon cards listed at USD ${STOCK_MAX_USD} or less get a TCGdex stock image automatically. Use the button below for cards already listed.</p>
           <button type="button" class="btn-ghost" id="fillStockImagesBtn">Fill stock images</button>
           <div class="hint" id="fillStockImagesStatus"></div>
+          <p>Sealed listings without a photo can get a TCGplayer product picture (booster boxes, packs, collections). Your own uploaded photos are never replaced.</p>
+          <button type="button" class="btn-ghost" id="fillSealedImagesBtn">Fill sealed pictures</button>
+          <div class="hint" id="fillSealedImagesStatus"></div>
         </section>
       </div>
 
@@ -381,12 +399,25 @@ export function register(appContext) {
       if (!window.confirm(`Import ${rows.length} rows from ${file.name}?`)) return;
       const importKey = c => `${String(c.name || "").toUpperCase()}|${String(c.card_code || "").toUpperCase()}|${exportGradingText(c)}|${c.availability === "WTB" ? "WTB" : ""}`;
       const existing = new Set(appContext.cards.map(importKey));
+      const existingWtb = new Map(appContext.cards.filter(c => c.availability === "WTB").map(c => [importKey(c), c]));
       const btn = appContext.$("importCsvBtn");
       btn.disabled = true;
-      let added = 0, skipped = 0, failed = 0, stocked = 0;
+      let added = 0, skipped = 0, failed = 0, stocked = 0, repriced = 0, unchanged = 0;
       for (const row of rows) {
         const card = collectrRowToCard(row, rates);
         if (jpSets.has(row["Set"]) && !enSets.has(row["Set"]) && !/promo|miscellaneous/i.test(row["Set"] || "")) card.language = "JP";
+        // Existing WTB listing: refresh its buying price instead of skipping.
+        const current = card.availability === "WTB" ? existingWtb.get(importKey(card)) : null;
+        if (current) {
+          if (card.price_sgd == null) unchanged++;
+          else if (Number(current.price_sgd) !== Number(card.price_sgd)) {
+            await appContext.ensureCardImagesLoaded(current);
+            const saved = await appContext.updateCardStorage({ ...current, price_sgd: card.price_sgd, price_myr: card.price_myr, price_usd: card.price_usd, price: card.price_usd });
+            if (saved) { Object.assign(current, saved); repriced++; } else failed++;
+          } else unchanged++;
+          status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
+          continue;
+        }
         if (!card.name || !card.game || existing.has(importKey(card))) { skipped++; continue; }
         if (needStockImage(card)) {
           const image = await findStockImage(card);
@@ -395,11 +426,11 @@ export function register(appContext) {
         const saved = await appContext.createCardStorage(card);
         if (saved) { appContext.cards.push(saved); existing.add(importKey(card)); added++; }
         else failed++;
-        status.textContent = `Importing... ${added + skipped + failed} /${rows.length}`;
+        status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
       }
       btn.disabled = false;
-      status.textContent = `Done: ${added} added (${stocked} with stock image), ${skipped} skipped, ${failed} failed.`;
-      appContext.showToast(`CSV import ${added} cards added`);
+      status.textContent = `Done: ${added} added (${stocked} with stock image), ${repriced} WTB prices updated, ${unchanged} WTB unchanged, ${skipped} skipped, ${failed} failed.`;
+      appContext.showToast(`CSV import ${added} added · ${repriced} repriced`);
     });
 
     appContext.$("fillStockImagesBtn").addEventListener("click", async () => {
@@ -429,6 +460,31 @@ export function register(appContext) {
       appContext.showToast(`Stock images ${filled} cards updated`);
     });
 
+    appContext.$("fillSealedImagesBtn").addEventListener("click", async () => {
+      if (!appContext.requireOwner("fill sealed pictures")) return;
+      const status = appContext.$("fillSealedImagesStatus");
+      const targets = appContext.cards.filter(c => isSealedFormat(appContext.effectiveFormat(c)) && c._images_loaded !== false && !appContext.getImages(c).length);
+      if (!targets.length) { status.textContent = "No sealed listings without photos."; return; }
+      if (!window.confirm(`Look up pictures for ${targets.length} sealed listings?`)) return;
+      const btn = appContext.$("fillSealedImagesBtn");
+      btn.disabled = true;
+      let filled = 0, notFound = 0, failed = 0;
+      for (const card of targets) {
+        await appContext.ensureCardImagesLoaded(card);
+        if (appContext.getImages(card).length) continue;
+        const image = await findPictureForCard({ ...card, format: "Sealed" });
+        if (!image) { notFound++; }
+        else {
+          const saved = await appContext.updateCardStorage({ ...card, images: [image] });
+          if (saved) { Object.assign(card, saved, { images: [image], image }); filled++; } else { failed++; }
+        }
+        status.textContent = `Working… ${filled + notFound + failed}/${targets.length}`;
+      }
+      btn.disabled = false;
+      status.textContent = `Done: ${filled} filled, ${notFound} not found, ${failed} failed.`;
+      appContext.showToast(`Sealed pictures ${filled} updated`);
+    });
+
     appContext.$("exportJsonBtn").addEventListener("click", () => {
       if (!appContext.requireOwner("export inventory backup")) return;
       const scope = appContext.safeExportScope(appContext.$("exportJsonScope").value);
@@ -442,5 +498,5 @@ export function register(appContext) {
     });
   }
 
-  Object.assign(appContext, { STOCK_MAX_USD, needStockImage, findStockImage, csvEscape, exportGradingText, exportCertText, safeExportScope, exportCardsForScope, downloadTextFile, buildInventoryCsv, buildInventoryBackupJson, renderInventoryExportPage });
+  Object.assign(appContext, { STOCK_MAX_USD, needStockImage, findStockImage, findPictureForCard, csvEscape, exportGradingText, exportCertText, safeExportScope, exportCardsForScope, downloadTextFile, buildInventoryCsv, buildInventoryBackupJson, renderInventoryExportPage });
 }

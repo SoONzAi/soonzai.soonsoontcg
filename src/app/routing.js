@@ -709,6 +709,9 @@ export function register(appContext) {
       if (appContext.isOwnerMode()) appContext.goToRoute("inventory");
       else appContext.renderLoginPage("inventory");
     }
+    else if (route === "orders") appContext.renderOwnerOrdersPage();
+    else if (route === "enquiries") appContext.renderEnquiriesPage();
+    else if (route === "cart" || route === "checkout") appContext.renderCartPage();
     else if (route === "about") appContext.renderAboutPage();
     else if (route === "contact") appContext.renderContactPage();
     else appContext.renderInventoryPage();

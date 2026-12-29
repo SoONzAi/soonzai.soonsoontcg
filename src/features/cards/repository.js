@@ -86,6 +86,8 @@ export function register(appContext) {
 export function initialize(appContext, runtime) {
   appContext.OWNER_ONLY_ROUTES = new Set([
     "insights",
+    "orders",
+    "enquiries",
     "fb-tools",
     "fb-posts",
     "fb-card-list",

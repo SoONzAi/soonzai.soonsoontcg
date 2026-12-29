@@ -1,4 +1,5 @@
 /** V93 beta: features/owner/forms. Shared dependencies are explicit on appContext. */
+import { SEALED_PRODUCT_TYPES, isSealedFormat } from "../../services/sealed.js";
 export function register(appContext) {
   function wireGameCombobox(p) {
     const input = appContext.$(p + "Game");
@@ -158,7 +159,7 @@ export function register(appContext) {
           <div class="image-url-row">
             <input type="text" id="${p}ImageUrl" placeholder="Paste an image URL, then click Add URL">
             <button type="button" class="btn-ghost" id="${p}AddImageUrl">Add URL</button>
-            <button type="button" class="btn-ghost" id="${p}FetchStockImageBtn" title="Auto-find TCGdex stock image for raw Pokémon card (≤ $50 USD)">Auto Stock Image (≤ $50)</button>
+            <button type="button" class="btn-ghost" id="${p}FetchStockImageBtn" title="Auto-find a picture: TCGdex for raw Pokémon cards (≤ $50 USD), TCGplayer for Sealed products">Auto Stock Image (≤ $50 · Sealed)</button>
           </div>
           <div class="image-gallery-note">
             Add multiple pictures as clean originals. Use <strong>Watermark all photos</strong> or the individual photo controls if you want the logo applied.
@@ -253,6 +254,10 @@ export function register(appContext) {
             <option value="Graded">Graded / Slab</option>
             <option value="Sealed">Sealed</option>
           </select>
+        </div>
+        <div class="field" id="${p}SealedTypeField" hidden>
+          <label for="${p}SealedType">Product type</label>
+          <select id="${p}SealedType">${SEALED_PRODUCT_TYPES.map(t => `<option value="${t}">${t}</option>`).join("")}</select>
         </div>
         <div class="field">
           <label for="${p}Condition">Condition</label>
@@ -985,7 +990,8 @@ export function register(appContext) {
           appContext.showToast("Please enter card name first.");
           return;
         }
-        if (!code) {
+        const sealedLookup = isSealedFormat(format);
+        if (!sealedLookup && !code) {
           appContext.showToast("Please enter card code (e.g. 025/165) first.");
           return;
         }
@@ -993,7 +999,7 @@ export function register(appContext) {
           appContext.showToast("Stock image lookup is supported for Pokémon cards.");
           return;
         }
-        if (priceUsd > (appContext.STOCK_MAX_USD || 50)) {
+        if (!sealedLookup && priceUsd > (appContext.STOCK_MAX_USD || 50)) {
           appContext.showToast(`Stock images are for cards up to $${appContext.STOCK_MAX_USD || 50} USD.`);
           return;
         }
@@ -1001,8 +1007,11 @@ export function register(appContext) {
         const prevText = fetchStockBtn.textContent;
         fetchStockBtn.textContent = "Looking up…";
         try {
-          const cardCandidate = { name, card_code: code, game, format, price_usd: priceUsd, language };
-          const stockUrl = typeof appContext.findStockImage === "function" ? await appContext.findStockImage(cardCandidate) : null;
+          const series = (appContext.$(p + "Series")?.value || "").trim();
+          const cardCandidate = { name, card_code: code, game, format, price_usd: priceUsd, language, set: series, series };
+          const stockUrl = sealedLookup && typeof appContext.findPictureForCard === "function"
+            ? await appContext.findPictureForCard(cardCandidate)
+            : (typeof appContext.findStockImage === "function" ? await appContext.findStockImage(cardCandidate) : null);
           if (stockUrl) {
             formState.images.push(stockUrl);
             formState.imageCleanSources.push(stockUrl);
@@ -1158,9 +1167,15 @@ export function register(appContext) {
       refresh();
     });
 
+    const syncSealedType = () => {
+      const f = appContext.$(p + "SealedTypeField");
+      if (f) f.hidden = !isSealedFormat(format?.value);
+    };
     format?.addEventListener("change", () => {
       syncGradedCondition();
+      syncSealedType();
     });
+    syncSealedType();
 
     refresh();
   }
@@ -1583,6 +1598,13 @@ export function register(appContext) {
     if (appContext.$(p + "SoldDate")) appContext.$(p + "SoldDate").value = card ? appContext.soldDateInputValue(card.sold_at) : "";
     appContext.$(p + "Format").value = card ? (card.format || (Array.isArray(card.grading) && card.grading.length ? "Graded" : (card.condition === "SEALED" ? "Sealed" : "Raw"))) : "Raw";
     appContext.$(p + "Condition").value = card ? card.condition : "NM";
+    if (appContext.$(p + "SealedType")) {
+      const st = card && SEALED_PRODUCT_TYPES.includes(card.rarity) ? card.rarity : "Booster Box";
+      appContext.$(p + "SealedType").value = st;
+      appContext.$(p + "SealedType").dispatchEvent(new Event("change"));
+      const ff = appContext.$(p + "SealedTypeField");
+      if (ff) ff.hidden = !isSealedFormat(appContext.$(p + "Format").value);
+    }
     appContext.$(p + "PriceUSD").value = card && card.price_usd != null ? card.price_usd : "";
     appContext.$(p + "PriceMYR").value = card && card.price_myr != null ? card.price_myr : "";
     appContext.$(p + "PriceSGD").value = card && card.price_sgd != null ? card.price_sgd : "";
@@ -1611,7 +1633,7 @@ export function register(appContext) {
         ? appContext.soldDateToIso(appContext.$(p + "SoldDate")?.value)
         : null,
       format: appContext.$(p + "Format").value,
-      rarity: "Common",
+      rarity: isSealedFormat(appContext.$(p + "Format").value) ? (appContext.$(p + "SealedType")?.value || "Other") : "Common",
       condition: String(appContext.$(p + "Format").value || "").toLowerCase() === "sealed" &&
         !(Array.isArray(formState.grading) && formState.grading.some(g => g && String(g.company || "").trim() && String(g.grade ?? "").trim()))
         ? "SEALED"

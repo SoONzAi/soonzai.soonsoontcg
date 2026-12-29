@@ -22,8 +22,14 @@ function renderAboutPage(){
 
         <h3 class="about-subhead">Browse Our Platforms &amp; Connect</h3>
         <div class="about-links">
-          <a class="about-link" href="https://wa.me/6587539837" target="_blank" rel="noopener noreferrer">
-            <span><b>💬 WhatsApp</b><small>+65 8753 9837</small></span><span>↗</span>
+          <a class="about-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span><b>💬 WhatsApp</b><small>@SoonSoonTCG</small></span><span>↗</span>
+          </a>
+          <a class="about-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
+            <span><b>📷 Instagram</b><small>@SoonSoonTCG</small></span><span>↗</span>
+          </a>
+          <a class="about-link" href="https://www.youtube.com/@SoonSoonTCG" target="_blank" rel="noopener noreferrer">
+            <span><b>▶ YouTube</b><small>@SoonSoonTCG</small></span><span>↗</span>
           </a>
           <a class="about-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
             <span><b>🇸🇬 Carousell Singapore</b><small>@xsoonx</small></span><span>↗</span>
@@ -63,8 +69,14 @@ function renderContactPage(){
       <div class="panel contact-panel information-page-panel" style="max-width:680px;">
         <h3>SoonSoonTCG</h3>
         <div class="contact-links">
-          <a class="contact-link" href="https://wa.me/6587539837" target="_blank" rel="noopener noreferrer">
-            <span>WhatsApp (+65 8753 9837)</span><span class="contact-arrow">↗</span>
+          <a class="contact-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span>WhatsApp (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
+          </a>
+          <a class="contact-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
+            <span>Instagram (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
+          </a>
+          <a class="contact-link" href="https://www.youtube.com/@SoonSoonTCG" target="_blank" rel="noopener noreferrer">
+            <span>YouTube (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
           </a>
           <a class="contact-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
             <span>Carousell (@xsoonx)</span><span class="contact-arrow">↗</span>
@@ -73,7 +85,9 @@ function renderContactPage(){
             <span>TikTok (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
         </div>
-      </div>`;
+      </div>
+      <div class="panel contact-panel information-page-panel" id="contactEnquiryMount" style="max-width:680px;"></div>`;
+    appContext.mountContactForm?.(document.getElementById("contactEnquiryMount"));
   }
 
   Object.assign(appContext,{renderAboutPage,renderContactPage});
@@ -88,7 +102,7 @@ export function initialize(appContext,runtime){
   appContext.FB_POST_DEFAULTS = Object.freeze({
     carousellShopUrl:"https://www.carousell.sg/u/xsoonx/",
     facebookUrl:"https://www.facebook.com/darren.tehkoksoon",
-    whatsappUrl:"https://wa.me/6587539837",
+    whatsappUrl:"https://wa.me/@soonsoontcg",
     hashtags:"#tcg #pokemon #onepiece #onepiecetcg #SoonSoonTCG #TCGCollector"
   });
 }

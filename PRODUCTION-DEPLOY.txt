@@ -66,3 +66,18 @@ Promoted from approved Beta: 2026-09-24-v13
 Scope: Phase 3 buyer-conversion and performance changes — richer inquiry context/copy tracking, Owner card conversion summaries and Saved without contact opportunity, deduplicated/preloaded card detail media, and faster direct card entry startup. Includes the v13 owner conversion cache initialization fix discovered during Production promotion validation.
 SQL: No new SQL required. Existing Production database migrations remain unchanged.
 
+
+2026-12-30-v01 release record: cart, orders, enquiries
+=====================================================
+SQL: run 2026-12-30-v01-CART-ORDERS-ENQUIRIES.sql once in the Supabase SQL editor.
+Then set your private shop settings (run in the SQL editor, never commit these values):
+  insert into public.shop_settings (key, value) values
+    ('emergency_phone', '<your number>'),
+    ('paynow_instructions', 'PayNow to <UEN or details>. Use your order code as the reference.'),
+    ('paynow_qr_url', '<optional image URL of your PayNow QR>')
+  on conflict (key) do update set value = excluded.value;
+The phone is only returned to buyers whose order status is confirmed, paid or shipped.
+Orders and enquiries are visible only to the signed-in owner; the public uses create_order, get_my_orders and create_enquiry.
+Security note: the new tables are protected by public.is_app_owner(), which means "any signed-in user".
+Keep Supabase Auth "Allow new users to sign up" switched OFF so only your owner account can sign in.
+Do not put the PayNow QR image inside this public repository; paste a private https image URL in the Orders settings page.
