@@ -1,4 +1,4 @@
-import { isSealedFormat } from "./sealed.js";
+import { isSealedFormat, looksSealed } from "./sealed.js?v=2026-12-30-v08";
 
 const STOP = new Set(["pokemon", "pokémon", "tcg", "the"]);
 
@@ -43,11 +43,7 @@ async function findSealed(card, loadSealedIndex) {
   return m ? tcgplayerImageUrl(m.productId) : "";
 }
 
-// Boxes, decks and packs are sometimes stored as Raw with no card number.
-const SEALED_NAME = /\b(booster|box|deck|collection|tin|bundle|pack|blister|case|display|premium file|starter)\b/i;
-export function looksSealed(card) {
-  return !String(card?.card_code || "").trim() && SEALED_NAME.test(String(card?.name || ""));
-}
+export { looksSealed };
 
 export async function findPictureForCard(card, deps) {
   try {

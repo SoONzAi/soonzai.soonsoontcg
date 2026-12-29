@@ -115,3 +115,9 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
   - Era tags: Vintage = up to e-Series, Mid-Era = ADV to XY, Modern = Sun & Moon onwards (worked out from each set's release date).
     Run 2026-12-30-v06-ERA-TAGS.sql in Supabase: 238 listings change (e.g. WOTC promos, Neo, Gym, Skyridge were Modern -> now Vintage).
     assets/wtb.csv already carries the new Era column (re-import it). Regenerate any time: node tools/build-era-sql.mjs [--csv] > file.sql
+
+2026-12-30 v08 (sealed format)
+  - CSV import now stores boxes, packs and collections (no card number) as Format Sealed / Condition Sealed, with the product type
+    (Booster Box, Booster Pack, Elite Trainer Box, Special Collection, Tin, Bundle, Other) in Rarity. They were being stored as Raw.
+  - Run 2026-12-30-v07-SEALED-FORMAT.sql in Supabase: fixes the 8 sealed listings already in stock so the Sealed filter finds them.
+    Regenerate any time: node tools/build-sealed-sql.mjs > file.sql

@@ -1,8 +1,8 @@
 /** V93 beta: features/owner/export. Shared dependencies are explicit on appContext. */
-import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v05";
+import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v08";
 import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v06";
 import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
-import { isSealedFormat } from "../../services/sealed.js";
+import { isSealedFormat, sealedFields } from "../../services/sealed.js?v=2026-12-30-v08";
 
 export function register(appContext) {
   function csvEscape(value) {
@@ -73,6 +73,8 @@ export function register(appContext) {
       grading: gradeMatch ? [{ company: gradeMatch[1].toUpperCase(), grade: String(Number(gradeMatch[2])) }] : [],
       lifecycle_status: "live"
     };
+    // Boxes, packs and collections come in with no card number: store them as Sealed so the Sealed filter finds them.
+    if (!gradeMatch) { const sealed = sealedFields(card); if (sealed) Object.assign(card, sealed); }
     // WTB rows: exact SGD buying price (no +10%), image from the CSV.
     if (/^wtb$/i.test(row["Availability"] || "")) {
       const sgd = Number(row["Buy Price (SGD)"]) || 0;
