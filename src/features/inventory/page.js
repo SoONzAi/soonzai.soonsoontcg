@@ -59,8 +59,7 @@ export function register(appContext) {
             <h3>Selling your cards? We buy.</h3>
             <p>Up to 90% of market value for vintage and modern slabs and singles, depending on the card, grade and condition. Tap a card below, then use Contact to Sell.</p>
             <div class="wtb-leaflet-links">
-              <a href="assets/wtb/buyback-slabs.png" target="_blank" rel="noopener">Slabs leaflet</a>
-              <a href="assets/wtb/buyback-singles.png" target="_blank" rel="noopener">Singles leaflet</a>
+              <a href="assets/wtb/buyback-leaflet.png" target="_blank" rel="noopener" download>Open / save the leaflet</a>
             </div>
           </div>
         </section>

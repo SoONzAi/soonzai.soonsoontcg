@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Generates the SoonSoonTCG buyback leaflets (1080x1350, Instagram/Telegram friendly) into assets/wtb/.
+"""Generates the SoonSoonTCG buyback leaflet (1080x1350, Carousell / Instagram / Telegram friendly) into assets/wtb/.
 
 Run from the repo root:  python3 tools/make-buyback-leaflets.py
-Needs Pillow. Uses assets/shop-logo.png and a few card crops from assets/wtb/.
+Needs Pillow. Uses assets/shop-logo.png, a few card crops from assets/wtb/ and assets/wtb/buyback-qr.png
+(make that first with:  swift tools/make-qr.swift  - it points at the WTB page and checks the code scans).
 Edit the CONTENT block below to change wording, percentages or which cards are shown.
 No phone numbers: contact is by the public handles only.
 """
@@ -15,6 +16,7 @@ W, H = 1080, 1350
 
 # ---- CONTENT ---------------------------------------------------------------
 PERCENT = "90%"
+SCAN_URL_TEXT = "soonsoontcg.com/#/wtb"
 HANDLE = "@soonsoontcg"
 CAROUSELL = "@xsoonx"
 FOOTNOTE = "Up to 90% of market value, depending on the card, grade and condition. Final offer after we check your card."
@@ -29,26 +31,6 @@ LEAFLETS = {
             dict(name="MODERN", cards=[87, 147], lines=["SV · SWSH · Sun & Moon · Mega", "Alt Arts · SAR / SIR · promos", "PSA / BGS / CGC slabs"]),
         ],
         pills=["GRADED SLABS", "RAW SINGLES", "FAST QUOTES"],
-    ),
-    "buyback-slabs.png": dict(
-        kicker="PSA  ·  BGS  ·  CGC  ·  TAG",
-        title="WE BUY SLABS",
-        subtitle="Graded cards at top market rates",
-        columns=[
-            dict(name="VINTAGE SLABS", cards=[61, 56], lines=["PSA 10 / 9 / 8", "WotC · e-Series · Neo", "Japanese & English"]),
-            dict(name="MODERN SLABS", cards=[150, 160], lines=["PSA 10 · BGS 9.5 · CGC 10", "Alt Arts · SAR · SIR · promos", "One Piece manga & alt arts"]),
-        ],
-        pills=["FAST QUOTES", "FAIR MARKET RATES", "MEETUP OR SHIP"],
-    ),
-    "buyback-singles.png": dict(
-        kicker="RAW  ·  NEAR MINT AND UP",
-        title="WE BUY SINGLES",
-        subtitle="Holos, full arts and chase cards",
-        columns=[
-            dict(name="VINTAGE SINGLES", cards=[70, 61], lines=["Holos & first editions", "Japanese & English", "Send photos for a quote"]),
-            dict(name="MODERN SINGLES", cards=[147, 87], lines=["Full Arts · Alt Arts · SAR / SIR", "Promos & special sets", "Pokémon · One Piece"]),
-        ],
-        pills=["NEAR MINT RAW", "QUICK QUOTES", "MEETUP OR SHIP"],
     ),
 }
 
@@ -152,7 +134,7 @@ def panel(base, box, title, cards, lines):
     d.rounded_rectangle(chip, radius=30, fill=GREEN)
     draw_text(d, (cx, y0 - 27), title, f, (10, 20, 8), 4, "m")
     # cards
-    cw = 138
+    cw = 128
     centres = [x0 + (x1 - x0) * 0.30, x0 + (x1 - x0) * 0.70]
     for cid, cxm, ang in zip(cards, centres, (-7, 6)):
         sp = card_sprite(cid, cw, ang)
@@ -161,11 +143,11 @@ def panel(base, box, title, cards, lines):
         base.alpha_composite(sp, (int(cxm - sp.size[0] / 2), int(cy_card - sp.size[1] / 2)))
     # bullet lines
     d = ImageDraw.Draw(base)
-    ty = y1 - 134
+    ty = y1 - 128
     for s in lines:
         d.ellipse([x0 + 34, ty + 13, x0 + 46, ty + 25], fill=GREEN)
         draw_text(d, (x0 + 60, ty), s, font("demi", 26), WHITE)
-        ty += 40
+        ty += 38
 
 
 def build(name, spec):
@@ -186,7 +168,7 @@ def build(name, spec):
     draw_text(d, (W // 2, 214), spec["kicker"], font("demi", 26), GREEN, 5, "m")
 
     # title (placed by its measured box so the subtitle never collides)
-    tf = font("title", 178 if len(spec["title"]) < 10 else 138)
+    tf = font("title", 162 if len(spec["title"]) < 10 else 138)
     bb = d.textbbox((0, 0), spec["title"], font=tf, anchor="la")
     ty = 252 - bb[1]
     glow = Image.new("RGBA", img.size, (0, 0, 0, 0))
@@ -198,7 +180,7 @@ def build(name, spec):
     draw_text(d, (W // 2, title_bottom + 16), spec["subtitle"], font("body", 30), MUTED, 0, "m")
 
     # 90% badge: three blocks laid out by measured width
-    by0 = title_bottom + 76
+    by0 = title_bottom + 66
     bh = 138
     d.rounded_rectangle([110, by0, W - 110, by0 + bh], radius=26, fill=(8, 10, 8), outline=GOLD, width=4)
     f_up, f_pct, f_of = font("title", 42), font("title", 118), font("title", 34)
@@ -214,8 +196,8 @@ def build(name, spec):
     draw_text(d, (x3, by0 + bh / 2 + 2), "MARKET VALUE", f_of, WHITE, 3)
 
     # two panels
-    top = by0 + bh + 68
-    bottom = top + 392
+    top = by0 + bh + 62
+    bottom = top + 372
     gap = 28
     pw = (W - 2 * 60 - gap) // 2
     for i, col in enumerate(spec["columns"]):
@@ -224,7 +206,7 @@ def build(name, spec):
 
     # pills
     d = ImageDraw.Draw(img)
-    py = bottom + 28
+    py = bottom + 24
     pill_f = font("demi", 25)
     widths = [text_w(d, p, pill_f, 2) + 44 for p in spec["pills"]]
     x = (W - (sum(widths) + 14 * (len(widths) - 1))) / 2
@@ -233,17 +215,28 @@ def build(name, spec):
         draw_text(d, (x + w / 2, py + 8), p, pill_f, WHITE, 2, "m")
         x += w + 14
 
-    # call to action
-    cy = py + 70
-    d.rounded_rectangle([60, cy, W - 60, cy + 142], radius=28, fill=GREEN)
-    draw_text(d, (W // 2, cy + 8), "MESSAGE US TO SELL", font("title", 50), (10, 20, 8), 5, "m")
-    draw_text(d, (W // 2, cy + 70), f"WhatsApp  ·  Telegram  ·  Instagram  {HANDLE}", font("bold", 30), (10, 20, 8), 0, "m")
-    draw_text(d, (W // 2, cy + 108), f"Carousell {CAROUSELL}", font("bold", 24), (30, 56, 22), 0, "m")
+    # call to action with the QR code (white tile so it scans reliably)
+    cy = py + 62
+    bar_h = 200
+    d.rounded_rectangle([60, cy, W - 60, cy + bar_h], radius=28, fill=GREEN)
+    qr_size = 148
+    tile = Image.new("RGBA", (qr_size + 28, qr_size + 28), (0, 0, 0, 0))
+    ImageDraw.Draw(tile).rounded_rectangle([0, 0, qr_size + 27, qr_size + 27], radius=16, fill=(255, 255, 255, 255))
+    qr = Image.open(os.path.join(OUT, "buyback-qr.png")).convert("RGB").resize((qr_size, qr_size), Image.NEAREST)
+    tile.alpha_composite(qr.convert("RGBA"), (14, 14))
+    img.alpha_composite(tile, (84, cy + (bar_h - tile.size[1]) // 2))
+    d = ImageDraw.Draw(img)
+    tx = 84 + tile.size[0] + 34
+    mid = (tx + (W - 84)) / 2
+    draw_text(d, (mid, cy + 18), "SCAN TO SELL", font("title", 62), (10, 20, 8), 5, "m")
+    draw_text(d, (mid, cy + 88), "See what we buy, then message us", font("bold", 28), (10, 20, 8), 0, "m")
+    draw_text(d, (mid, cy + 122), f"WhatsApp · Telegram · Instagram {HANDLE}", font("bold", 25), (10, 20, 8), 0, "m")
+    draw_text(d, (mid, cy + 154), f"Carousell {CAROUSELL}  ·  {SCAN_URL_TEXT}", font("bold", 22), (30, 56, 22), 0, "m")
 
-    draw_text(d, (W // 2, cy + 160), FOOTNOTE, font("small", 18), MUTED, 0, "m")
+    draw_text(d, (W // 2, cy + bar_h + 16), FOOTNOTE, font("small", 17), MUTED, 0, "m")
     out = os.path.join(OUT, name)
     img.convert("RGB").save(out, optimize=True)
-    print("wrote", out, os.path.getsize(out) // 1024, "KB", "bottom text y =", cy + 160 + 22)
+    print("wrote", out, os.path.getsize(out) // 1024, "KB", "bottom text y =", cy + bar_h + 14 + 20)
 
 
 if __name__ == "__main__":

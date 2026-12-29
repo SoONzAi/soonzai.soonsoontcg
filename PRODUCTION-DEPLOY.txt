@@ -98,4 +98,5 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
   - Orders page has "Check alert status" and "Send test alert": if no order alert arrives, press Check first. It reports what is missing
     (SQL not run, bot token / chat id empty, Telegram rejecting the request).
   - One Piece pictures: singles come from optcgapi.com by card code (OP13-007, P-037); boxes and packs from assets/sealed-index.json (category 68).
-  - Buyback leaflets: python3 tools/make-buyback-leaflets.py regenerates assets/wtb/buyback-*.png (no phone numbers; handles only).
+  - Buyback leaflet: swift tools/make-qr.swift makes the QR (WTB page, checked to scan), then python3 tools/make-buyback-leaflets.py
+    regenerates assets/wtb/buyback-leaflet.png (no phone numbers; handles only).
