@@ -33,3 +33,19 @@ test("WTB list opens cheapest first; other lists keep their usual default", () =
   assert.equal(defaultSortFor("collection"), "custom");
   assert.equal(defaultSortFor("reserved"), "name");
 });
+
+import { prioritizeWanted, WTB_PRIORITY } from "../src/services/listing-order.js";
+test("prioritizeWanted: wanted Pokemon first, each group keeps its order", () => {
+  const list = [{ n: "Pikachu" }, { n: "Dark Tyranitar No.248 (JP)" }, { n: "Eevee" }, { n: "LARVITAR McDonald's" }, { n: "Tyranitar V SA" }].map((c, i) => ({ id: i, name: c.n }));
+  const out = prioritizeWanted(list, ["tyranitar", "larvitar"]);
+  assert.equal(out.map(c => c.id).join(","), "1,3,4,0,2");
+});
+test("prioritizeWanted: no words means no change, and the input is not mutated", () => {
+  const list = [{ name: "A" }, { name: "B" }];
+  assert.deepEqual(prioritizeWanted(list, []), list);
+  const input = [{ name: "Eevee" }, { name: "Tyranitar" }]; prioritizeWanted(input, ["tyranitar"]);
+  assert.equal(input[0].name, "Eevee");
+});
+test("the shop's priority list is Tyranitar and Larvitar", () => {
+  assert.deepEqual(WTB_PRIORITY, ["tyranitar", "larvitar"]);
+});

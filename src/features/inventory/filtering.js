@@ -1,5 +1,5 @@
 /** V93 beta: features/inventory/filtering. Shared dependencies are explicit on appContext. */
-import { arrangeByPicture } from "../../services/listing-order.js?v=2026-12-30-v07";
+import { arrangeByPicture, prioritizeWanted, WTB_PRIORITY } from "../../services/listing-order.js?v=2026-12-30-v09";
 
 export function register(appContext) {
   function isNewCard(card, days = 7) {
@@ -513,6 +513,8 @@ export function register(appContext) {
         default: return a.name.localeCompare(b.name);
       }
     });
+    // WTB list: the Pokemon the shop most wants to buy come first, then cheapest first.
+    if (appContext.listingAvailabilityScope === "wtb" && sortBy === "price-low") list = prioritizeWanted(list, WTB_PRIORITY);
     // Cards with no picture go to the bottom. In the public shop they stay hidden until the buyer searches.
     const scope = appContext.listingAvailabilityScope;
     if (sortBy !== "custom" && scope !== "sold") {
