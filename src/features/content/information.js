@@ -23,13 +23,13 @@ function renderAboutPage(){
         <h3 class="about-subhead">Browse Our Platforms &amp; Connect</h3>
         <div class="about-links">
           <a class="about-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span><b>💬 WhatsApp</b><small>@SoonSoonTCG</small></span><span>↗</span>
+            <span><b>💬 WhatsApp</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
           <a class="about-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
-            <span><b>📷 Instagram</b><small>@SoonSoonTCG</small></span><span>↗</span>
+            <span><b>📷 Instagram</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
-          <a class="about-link" href="https://www.youtube.com/@SoonSoonTCG" target="_blank" rel="noopener noreferrer">
-            <span><b>▶ YouTube</b><small>@SoonSoonTCG</small></span><span>↗</span>
+          <a class="about-link" href="https://www.youtube.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span><b>▶ YouTube</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
           <a class="about-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
             <span><b>🇸🇬 Carousell Singapore</b><small>@xsoonx</small></span><span>↗</span>
@@ -70,13 +70,13 @@ function renderContactPage(){
         <h3>SoonSoonTCG</h3>
         <div class="contact-links">
           <a class="contact-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span>WhatsApp (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
+            <span>WhatsApp (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
           <a class="contact-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
-            <span>Instagram (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
+            <span>Instagram (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
-          <a class="contact-link" href="https://www.youtube.com/@SoonSoonTCG" target="_blank" rel="noopener noreferrer">
-            <span>YouTube (@SoonSoonTCG)</span><span class="contact-arrow">↗</span>
+          <a class="contact-link" href="https://www.youtube.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span>YouTube (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
           <a class="contact-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
             <span>Carousell (@xsoonx)</span><span class="contact-arrow">↗</span>

@@ -24,8 +24,8 @@ A dedicated trading card collector and vendor based in Singapore, focus on moder
 
 ## Connect with Us
 
-- **Instagram:** [@SoonSoonTCG](https://www.instagram.com/soonsoontcg/)
-- **YouTube:** [@SoonSoonTCG](https://www.youtube.com/@SoonSoonTCG)
+- **Instagram:** [@soonsoontcg](https://www.instagram.com/soonsoontcg/)
+- **YouTube:** [@soonsoontcg](https://www.youtube.com/@soonsoontcg)
 - **Carousell:** [@xsoonx](https://www.carousell.sg/u/xsoonx/)
 - **TikTok:** [@soonsoontcg](https://www.tiktok.com/@soonsoontcg) 
 

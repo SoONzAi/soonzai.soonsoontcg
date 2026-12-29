@@ -44,8 +44,9 @@ export function register(appContext) {
 
   function injectNavLinks() {
     if (document.getElementById("cartNavLinkDesktop")) return;
-    const side = document.querySelector("#premiumDesktopNav .premium-nav-right");
-    if (side) side.insertAdjacentHTML("beforeend", `<a href="#/cart" data-route="cart" id="cartNavLinkDesktop" class="cart-nav-link" aria-label="Cart">🛒 Cart <span class="cart-badge" data-cart-badge hidden>0</span></a>`);
+    // Desktop: sits beside "More" in the utilities cluster (not in the wrapped top tabs).
+    const utilities = document.getElementById("premiumDesktopUtilities");
+    if (utilities) utilities.insertAdjacentHTML("afterbegin", `<a href="#/cart" data-route="cart" id="cartNavLinkDesktop" class="premium-more-toggle cart-nav-link cart-nav-desktop" aria-label="Cart"><span aria-hidden="true">🛒</span><span>Cart</span><span class="cart-badge" data-cart-badge hidden>0</span></a>`);
     const mobile = document.getElementById("mainnav");
     if (mobile) mobile.insertAdjacentHTML("beforeend", `<a href="#/cart" data-route="cart" class="cart-nav-link mobile-primary-nav" aria-label="Cart"><span class="ic">🛒</span> Cart <span class="cart-badge" data-cart-badge hidden>0</span></a>`);
     refreshBadge();

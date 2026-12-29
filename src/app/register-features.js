@@ -47,7 +47,7 @@ import { register as register41 } from '../features/cards/details.js?v=2026-12-3
 import { register as register42 } from '../features/owner/editor.js';
 import { register as register43 } from '../app/theme.js';
 import { register as registerShopCheckout } from '../features/shop/checkout.js';
-import { register as registerShopCart } from '../features/shop/cart.js';
+import { register as registerShopCart } from '../features/shop/cart.js?v=2026-12-30-v03';
 import { register as registerShopOwnerOrders } from '../features/shop/owner-orders.js';
 import { register as registerShopEnquiries } from '../features/shop/enquiries.js';
 import { register as register44 } from '../app/startup.js?v=2026-09-24-v08';
