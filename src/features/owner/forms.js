@@ -1,4 +1,4 @@
-import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 /** V93 beta: features/owner/forms. Shared dependencies are explicit on appContext. */
 import { SEALED_PRODUCT_TYPES, isSealedFormat } from "../../services/sealed.js";
 export function register(appContext) {
@@ -996,8 +996,8 @@ export function register(appContext) {
           appContext.showToast("Please enter card code (e.g. 025/165) first.");
           return;
         }
-        if (!/^pok/i.test(game)) {
-          appContext.showToast("Stock image lookup is supported for Pokémon cards.");
+        if (!/^(pok|one\s*piece)/i.test(game)) {
+          appContext.showToast("Stock image lookup is supported for Pokémon and One Piece cards.");
           return;
         }
         if (!sealedLookup && priceUsd > (appContext.STOCK_MAX_USD || 50)) {

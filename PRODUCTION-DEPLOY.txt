@@ -90,3 +90,12 @@ Then sign in as owner and open Orders > payment settings and fill in (nothing he
   - Telegram alerts: create a bot with @BotFather, paste its token, message the bot once, and put your chat id in "Telegram chat id".
   - WhatsApp alerts (optional): uses the free CallMeBot service. Activate it from your WhatsApp (see callmebot.com), then enter your number and API key.
   Alerts contain only the order code, total, delivery method and item names (no buyer contact or address). They never block an order.
+
+2026-12-30-v03 release record: buyer contact options, alert diagnostics, One Piece pictures, buyback leaflets
+=====================================================================================================
+This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-DIAGNOSTICS.sql in the Supabase SQL editor (after v01 and v02).
+  - Buyers now choose Carousell / Telegram / WhatsApp / Instagram (email and phone are no longer offered; old orders keep theirs).
+  - Orders page has "Check alert status" and "Send test alert": if no order alert arrives, press Check first. It reports what is missing
+    (SQL not run, bot token / chat id empty, Telegram rejecting the request).
+  - One Piece pictures: singles come from optcgapi.com by card code (OP13-007, P-037); boxes and packs from assets/sealed-index.json (category 68).
+  - Buyback leaflets: python3 tools/make-buyback-leaflets.py regenerates assets/wtb/buyback-*.png (no phone numbers; handles only).

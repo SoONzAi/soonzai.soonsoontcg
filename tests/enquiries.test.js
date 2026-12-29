@@ -8,7 +8,8 @@ test("validateEnquiry", () => {
   assert.ok(validateEnquiry({ ...ok, message: "  " }).errors.message);
   assert.ok(validateEnquiry({ ...ok, message: "x".repeat(2001) }).errors.message);
   assert.ok(validateEnquiry({ ...ok, name: "" }).errors.name);
-  assert.ok(validateEnquiry({ ...ok, contactType: "email", contactValue: "bad" }).errors.contactValue);
+  assert.ok(validateEnquiry({ ...ok, contactType: "email", contactValue: "a@b.co" }).errors.contactType, "email is no longer offered");
+  for (const t of ["carousell", "telegram", "whatsapp", "instagram"]) assert.ok(validateEnquiry({ ...ok, contactType: t }).ok, t);
 });
 test("sendEnquiry calls rpc and surfaces errors", async () => {
   let args;

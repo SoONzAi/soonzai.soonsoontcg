@@ -8,7 +8,9 @@ test("validateBuyer", () => {
   assert.equal(validateBuyer(ok).ok, true);
   assert.equal(validateBuyer({ ...ok, name: "" }).ok, false);
   assert.ok(validateBuyer({ ...ok, name: " " }).errors.name);
-  assert.ok(validateBuyer({ ...ok, contactType: "email", contactValue: "nope" }).errors.contactValue);
+  assert.ok(validateBuyer({ ...ok, contactType: "email", contactValue: "a@b.co" }).errors.contactType, "email is no longer offered");
+  assert.ok(validateBuyer({ ...ok, contactType: "phone", contactValue: "91234567" }).errors.contactType, "phone is no longer offered");
+  for (const t of ["carousell", "telegram", "whatsapp", "instagram"]) assert.ok(validateBuyer({ ...ok, contactType: t }).ok, t);
   assert.ok(validateBuyer({ ...ok, address: "" }).errors.address);
   assert.equal(validateBuyer({ ...ok, method: "meetup", address: "" }).ok, true);
   assert.ok(validateBuyer({ ...ok, contactType: "fax" }).errors.contactType);

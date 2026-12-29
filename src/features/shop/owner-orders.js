@@ -1,4 +1,5 @@
 /** Shop (owner): orders list, status changes, and private payment settings. */
+import { describeAlertStatus } from "../../services/alerts.js?v=2026-12-30-v05";
 export function register(appContext) {
   const esc = v => appContext.escapeHtml(String(v ?? ""));
   const STATUSES = ["pending", "confirmed", "paid", "shipped", "cancelled"];
@@ -56,6 +57,32 @@ export function register(appContext) {
       if (qr && !/^https:\/\//i.test(qr)) { document.getElementById("shopSettingsStatus").textContent = "QR URL must start with https://"; return; }
       const { error } = await client.from("shop_settings").upsert(rows);
       document.getElementById("shopSettingsStatus").textContent = error ? `Save failed: ${error.message}` : "Saved.";
+    });
+
+    // New-order alert diagnostics: shows what is missing instead of failing silently.
+    const aMount = document.createElement("div");
+    aMount.className = "panel";
+    aMount.id = "alertsPanel";
+    aMount.innerHTML = `<h3>New-order alerts</h3>
+      <p class="hint">Alerts go to Telegram (and WhatsApp if set up) when someone places an order. Check what is set up, or send yourself a test.</p>
+      <button type="button" class="btn-ghost" id="alertCheckBtn">Check alert status</button>
+      <button type="button" class="btn-ghost" id="alertTestBtn">Send test alert</button>
+      <div id="alertResult" class="hint" aria-live="polite"></div>`;
+    sMount.insertAdjacentElement("afterend", aMount);
+    const alertResult = aMount.querySelector("#alertResult");
+    const showLines = lines => { alertResult.innerHTML = lines.map(l => `<div>${l.ok ? "✓" : "✗"} ${esc(l.text)}</div>`).join(""); };
+    aMount.querySelector("#alertCheckBtn").addEventListener("click", async () => {
+      alertResult.textContent = "Checking…";
+      const { data, error } = await client.rpc("owner_alert_status");
+      if (error) { alertResult.textContent = /owner_alert_status/.test(error.message || "") ? "Alert diagnostics are not installed yet: run 2026-12-30-v03-CONTACT-ALERT-DIAGNOSTICS.sql in Supabase." : `Could not check: ${error.message}`; return; }
+      const r = describeAlertStatus(data);
+      showLines([{ ok: r.ready, text: r.ready ? "Ready: new orders will send an alert" : "Not ready yet" }, ...r.lines]);
+    });
+    aMount.querySelector("#alertTestBtn").addEventListener("click", async () => {
+      alertResult.textContent = "Sending test…";
+      const { data, error } = await client.rpc("owner_send_test_alert");
+      if (error) { alertResult.textContent = /owner_send_test_alert/.test(error.message || "") ? "Alert diagnostics are not installed yet: run 2026-12-30-v03-CONTACT-ALERT-DIAGNOSTICS.sql in Supabase." : `Test failed: ${error.message}`; return; }
+      showLines(Object.entries(data || {}).map(([channel, result]) => ({ ok: /^sent/.test(String(result)), text: `${channel}: ${result}` })).concat([{ ok: true, text: "Give it a few seconds, then press Check alert status to see whether Telegram accepted it." }]));
     });
 
     const list = document.getElementById("ordersList");

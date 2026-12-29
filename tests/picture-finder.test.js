@@ -44,3 +44,14 @@ test("looksSealed spots boxes and packs stored without a card number", () => {
   assert.equal(looksSealed({ name: "Booster Box", card_code: "025/165" }), false);
   assert.equal(looksSealed({ name: "Pikachu", card_code: "" }), false);
 });
+
+test("One Piece sealed products are looked up in the One Piece category (68)", async () => {
+  const asked = [];
+  const deps = {
+    loadSealedIndex: async category => { asked.push(category); return [{ productId: 777, name: "OP-05 Awakening of the New Era Booster Box", groupName: "OP05: Awakening of the New Era" }]; },
+    findStockImage: async () => ""
+  };
+  const url = await findPictureForCard({ game: "One Piece", format: "Sealed", name: "Awakening of the New Era Booster Box", language: "JP" }, deps);
+  assert.deepEqual(asked, [68]);
+  assert.ok(url.includes("777"));
+});

@@ -72,3 +72,41 @@ test("filterBySet treats differently named promo sets as the same", async () => 
   assert.equal(filterBySet({ set: "SV Promos" }, hits).length, 1);
   assert.equal(filterBySet({ set: "XY Promos" }, [{ name: "x", image: "b", set: { name: "Base Set" } }]).length, 0);
 });
+
+import { isOnePiece, onePieceCode, chooseOnePieceImage } from "../src/services/stock-image.js";
+
+test("isOnePiece recognises the game labels used in the inventory", () => {
+  assert.equal(isOnePiece({ game: "One Piece" }), true);
+  assert.equal(isOnePiece({ game: "One Piece Card Game" }), true);
+  assert.equal(isOnePiece({ game: "Pokémon" }), false);
+});
+test("onePieceCode accepts set and promo codes only", () => {
+  assert.equal(onePieceCode("op13-007"), "OP13-007");
+  assert.equal(onePieceCode(" ST01-012 "), "ST01-012");
+  assert.equal(onePieceCode("EB01-006"), "EB01-006");
+  assert.equal(onePieceCode("P-041"), "P-041");
+  assert.equal(onePieceCode("025/165"), "");
+  assert.equal(onePieceCode(""), "");
+});
+test("chooseOnePieceImage uses the base art, or the parallel art when the listing says parallel", () => {
+  const entries = [
+    { card_image_id: "OP09-119", card_image: "https://x/OP09-119.jpg" },
+    { card_image_id: "OP09-119_p1", card_image: "https://x/OP09-119_p1.jpg" }
+  ];
+  assert.equal(chooseOnePieceImage({ name: "MONKEY.D.LUFFY" }, "OP09-119", entries), "https://x/OP09-119.jpg");
+  assert.equal(chooseOnePieceImage({ name: "MONKEY.D.LUFFY (PARALLEL)" }, "OP09-119", entries), "https://x/OP09-119_p1.jpg");
+  assert.equal(chooseOnePieceImage({ name: "X (PARALLEL)" }, "OP09-119", [entries[0]]), "https://x/OP09-119.jpg");
+  assert.equal(chooseOnePieceImage({ name: "X" }, "OP09-119", []), "");
+  assert.equal(chooseOnePieceImage({ name: "X" }, "OP09-119", null), "");
+});
+
+import { onePieceEndpoint, sharesNameWord } from "../src/services/stock-image.js";
+test("promo codes use the promos endpoint, set codes the sets endpoint", () => {
+  assert.equal(onePieceEndpoint("P-037"), "https://optcgapi.com/api/promos/card/P-037/");
+  assert.equal(onePieceEndpoint("OP13-007"), "https://optcgapi.com/api/sets/card/OP13-007/");
+});
+test("sharesNameWord needs a real shared word", () => {
+  assert.equal(sharesNameWord("MONKEY.D.LUFFY (037) (1ST ANNIVERSARY TOURNAMENT)", "Monkey.D.Luffy (037) (1st Anniversary Tournament)"), true);
+  assert.equal(sharesNameWord("SHANKS (PREMIUM CARD COLLECTION)", "Usopp (Premium Card Collection)"), false);
+  assert.equal(sharesNameWord("", "Luffy"), false);
+});

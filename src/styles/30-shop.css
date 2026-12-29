@@ -33,3 +33,14 @@
 .enquiry-close { position: absolute; top: 6px; right: 10px; border: 0; background: transparent; color: inherit; font-size: 24px; cursor: pointer; }
 .cart-nav-desktop { margin-right: 8px; text-decoration: none; }
 .cart-nav-desktop .cart-badge { margin-left: 2px; }
+
+/* WTB page: buyback leaflet banner */
+.wtb-leaflet { display: flex; gap: 20px; align-items: center; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-soft, rgba(255,255,255,.1)); border-radius: 16px; background: var(--surface-2, rgba(255,255,255,.03)); }
+.wtb-leaflet-main { flex: 0 0 auto; display: block; width: min(240px, 38vw); border-radius: 12px; overflow: hidden; line-height: 0; }
+.wtb-leaflet-main img { width: 100%; height: auto; display: block; }
+.wtb-leaflet-copy h3 { margin: 0 0 6px; font-size: 18px; }
+.wtb-leaflet-copy p { margin: 0 0 10px; opacity: .85; font-size: 13px; line-height: 1.5; }
+.wtb-leaflet-links { display: flex; gap: 10px; flex-wrap: wrap; }
+.wtb-leaflet-links a { padding: 7px 14px; border: 1px solid rgba(126,200,62,.5); border-radius: 999px; color: inherit; text-decoration: none; font-size: 12px; font-weight: 700; }
+.wtb-leaflet-links a:hover { border-color: #7ec83e; }
+@media (max-width: 600px) { .wtb-leaflet { flex-direction: column; align-items: flex-start; } .wtb-leaflet-main { width: 100%; max-width: 320px; } }

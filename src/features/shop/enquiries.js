@@ -1,5 +1,5 @@
 /** Shop: on-site enquiry form (contact page, card details) and owner inbox. */
-import { validateEnquiry, sendEnquiry } from "../../services/enquiries.js";
+import { validateEnquiry, sendEnquiry } from "../../services/enquiries.js?v=2026-12-30-v05";
 
 export function register(appContext) {
   const esc = v => appContext.escapeHtml(String(v ?? ""));
@@ -10,8 +10,8 @@ export function register(appContext) {
       <div class="field"><label for="${prefix}Name">Name</label><input id="${prefix}Name" maxlength="200" autocomplete="name"></div>
       <div class="field-row">
         <div class="field"><label for="${prefix}Type">Reply via</label>
-          <select id="${prefix}Type"><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="email">Email</option><option value="phone">Phone</option></select></div>
-        <div class="field"><label for="${prefix}Value">Your contact</label><input id="${prefix}Value" maxlength="200" placeholder="@handle, email or number"></div>
+          <select id="${prefix}Type"><option value="carousell">Carousell</option><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option></select></div>
+        <div class="field"><label for="${prefix}Value">Your contact</label><input id="${prefix}Value" maxlength="200" placeholder="Your username or WhatsApp number"></div>
       </div>
       <div class="field"><label for="${prefix}Msg">Message</label><textarea id="${prefix}Msg" rows="4" maxlength="2000"></textarea></div>
       <div class="checkout-errors" id="${prefix}Err" role="alert"></div>

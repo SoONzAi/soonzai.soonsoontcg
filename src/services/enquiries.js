@@ -1,4 +1,4 @@
-const CONTACT_TYPES = ["instagram", "telegram", "email", "phone"];
+import { CONTACT_TYPES } from "./orders.js?v=2026-12-30-v05";
 
 export function validateEnquiry(e) {
   const errors = {};
@@ -6,7 +6,6 @@ export function validateEnquiry(e) {
   if (!CONTACT_TYPES.includes(e?.contactType)) errors.contactType = "Choose how we can reach you";
   const cv = String(e?.contactValue ?? "").trim();
   if (!cv) errors.contactValue = "Please enter your contact details";
-  else if (e?.contactType === "email" && !cv.includes("@")) errors.contactValue = "Enter a valid email address";
   const msg = String(e?.message ?? "").trim();
   if (!msg) errors.message = "Please enter a message";
   else if (msg.length > 2000) errors.message = "Message is too long (max 2000 characters)";

@@ -50,6 +50,22 @@ export function register(appContext) {
         </div>
       </div>
 
+      ${scope === "wtb" ? `
+        <section class="wtb-leaflet" aria-label="Buyback leaflet">
+          <a class="wtb-leaflet-main" href="assets/wtb/buyback-leaflet.png" target="_blank" rel="noopener" title="Open the buyback leaflet">
+            <img src="assets/wtb/buyback-leaflet.png" width="1080" height="1350" loading="lazy" alt="SoonSoonTCG buyback: up to 90% of market value for vintage and modern slabs and singles">
+          </a>
+          <div class="wtb-leaflet-copy">
+            <h3>Selling your cards? We buy.</h3>
+            <p>Up to 90% of market value for vintage and modern slabs and singles, depending on the card, grade and condition. Tap a card below, then use Contact to Sell.</p>
+            <div class="wtb-leaflet-links">
+              <a href="assets/wtb/buyback-slabs.png" target="_blank" rel="noopener">Slabs leaflet</a>
+              <a href="assets/wtb/buyback-singles.png" target="_blank" rel="noopener">Singles leaflet</a>
+            </div>
+          </div>
+        </section>
+      ` : ""}
+
       ${["inventory", "collection"].includes(scope) ? `
         <section class="inventory-game-browser" id="inventoryGameBrowser" aria-label="Browse ${isCollection ? "Collection" : "Inventory"} by game"></section>
       ` : ""}

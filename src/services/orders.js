@@ -1,5 +1,6 @@
 export const ORDERS_KEY = "soonsoon_orders_v1";
-const CONTACT_TYPES = ["instagram", "telegram", "email", "phone"];
+// How a buyer can be reached. Email and phone are intentionally not offered.
+export const CONTACT_TYPES = ["carousell", "telegram", "whatsapp", "instagram"];
 
 export function validateBuyer(b) {
   const errors = {};
@@ -7,7 +8,6 @@ export function validateBuyer(b) {
   if (!CONTACT_TYPES.includes(b?.contactType)) errors.contactType = "Choose how we can reach you";
   const cv = String(b?.contactValue ?? "").trim();
   if (!cv) errors.contactValue = "Please enter your contact details";
-  else if (b?.contactType === "email" && !cv.includes("@")) errors.contactValue = "Enter a valid email address";
   if (!["smartpac", "meetup"].includes(b?.method)) errors.method = "Choose a delivery method";
   if (b?.method === "smartpac" && !String(b?.address ?? "").trim()) errors.address = "Delivery address is required for SmartPac";
   return { ok: Object.keys(errors).length === 0, errors };

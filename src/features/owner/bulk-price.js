@@ -1,5 +1,5 @@
 /** V93 beta: features/owner/bulk-price. Shared dependencies are explicit on appContext. */
-import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 export function register(appContext){
 function priceInputValue(value){
     if(value == null || value === "" || Number(value) === 0) return "";

@@ -1,6 +1,6 @@
 /** Shop: checkout form (delivery, buyer details, place order) and Recent orders. */
-import { validateBuyer, createOrder, fetchMyOrders, loadStoredOrders, rememberOrder } from "../../services/orders.js";
-import { buildPayNowPayload } from "../../services/paynow.js";
+import { validateBuyer, createOrder, fetchMyOrders, loadStoredOrders, rememberOrder } from "../../services/orders.js?v=2026-12-30-v05";
+import { buildPayNowPayload } from "../../services/paynow.js?v=2026-12-30-v05";
 
 export function register(appContext) {
   const storage = () => { try { return window.localStorage; } catch { return { getItem() { return null; }, setItem() {} }; } };
@@ -30,8 +30,8 @@ export function register(appContext) {
       <div class="field"><label for="coName">Name</label><input id="coName" maxlength="200" autocomplete="name"></div>
       <div class="field-row">
         <div class="field"><label for="coContactType">Contact via</label>
-          <select id="coContactType"><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="email">Email</option><option value="phone">Phone</option></select></div>
-        <div class="field"><label for="coContactValue">Your contact</label><input id="coContactValue" maxlength="200" placeholder="@handle, email or number"></div>
+          <select id="coContactType"><option value="carousell">Carousell</option><option value="telegram">Telegram</option><option value="whatsapp">WhatsApp</option><option value="instagram">Instagram</option></select></div>
+        <div class="field"><label for="coContactValue">Your contact</label><input id="coContactValue" maxlength="200" placeholder="Your username or WhatsApp number"></div>
       </div>
       <div class="field" id="coAddressField"><label for="coAddress">Delivery address</label><textarea id="coAddress" maxlength="500" rows="2" autocomplete="street-address"></textarea></div>
       <div class="field"><label for="coNote">Note (optional)</label><textarea id="coNote" maxlength="1000" rows="2"></textarea></div>

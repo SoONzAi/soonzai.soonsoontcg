@@ -1,7 +1,7 @@
 /** V93 beta: features/owner/export. Shared dependencies are explicit on appContext. */
-import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v04";
-import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v04";
-import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v04";
+import { findPictureForCard as findPictureForCardService, looksSealed } from "../../services/picture-finder.js?v=2026-12-30-v05";
+import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v05";
+import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 import { isSealedFormat } from "../../services/sealed.js";
 
 export function register(appContext) {
@@ -96,7 +96,7 @@ export function register(appContext) {
   }
 
   function needStockImage(card) {
-    return /^pok/i.test(card.game || "") && appContext.normalizeFilterValue(appContext.effectiveFormat(card)) === "raw" && !(Array.isArray(card.grading) && card.grading.some(g => g && g.company)) && Number(card.price_usd) > 0 && Number(card.price_usd) <= STOCK_MAX_USD && card._images_loaded !== false && !appContext.getImages(card).length;
+    return /^(pok|one\s*piece)/i.test(card.game || "") && appContext.normalizeFilterValue(appContext.effectiveFormat(card)) === "raw" && !(Array.isArray(card.grading) && card.grading.some(g => g && g.company)) && Number(card.price_usd) > 0 && Number(card.price_usd) <= STOCK_MAX_USD && card._images_loaded !== false && !appContext.getImages(card).length;
   }
 
   // Matching lives in services/stock-image.js (tested). Collectr sometimes omits "(JP)", so a Japanese hit marks the card JP.

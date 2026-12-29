@@ -1,5 +1,5 @@
 /** Shop: cart state, "Add to cart" buttons, header badge and the cart page. */
-import { loadCart, saveCart, addToCart, setQty, removeFromCart, priceCart, MAX_LINE_QTY } from "../../services/cart.js";
+import { loadCart, saveCart, addToCart, setQty, removeFromCart, priceCart, MAX_LINE_QTY } from "../../services/cart.js?v=2026-12-30-v05";
 
 export function register(appContext) {
   const storage = () => { try { return window.localStorage; } catch { return { getItem() { return null; }, setItem() {} }; } };

@@ -9,7 +9,7 @@ create table if not exists public.orders (
   token_hash text not null,
   idem_key text unique,
   buyer_name text not null,
-  contact_type text not null check (contact_type in ('instagram','telegram','email','phone')),
+  contact_type text not null check (contact_type in ('carousell','telegram','whatsapp','instagram','email','phone')),
   contact_value text not null,
   method text not null check (method in ('smartpac','meetup')),
   address text default '',
@@ -36,7 +36,7 @@ create index if not exists orders_contact_idx on public.orders(lower(contact_val
 create table if not exists public.enquiries (
   id uuid primary key default gen_random_uuid(),
   name text not null,
-  contact_type text not null check (contact_type in ('instagram','telegram','email','phone')),
+  contact_type text not null check (contact_type in ('carousell','telegram','whatsapp','instagram','email','phone')),
   contact_value text not null,
   message text not null,
   card_id uuid,
@@ -100,7 +100,7 @@ begin
     raise exception 'Your cart must have between 1 and 20 items';
   end if;
   if v_name = '' or length(v_name) > 200 then raise exception 'Please enter your name'; end if;
-  if v_ctype not in ('instagram','telegram','email','phone') then raise exception 'Please choose how we can contact you'; end if;
+  if v_ctype not in ('carousell','telegram','whatsapp','instagram') then raise exception 'Please choose how we can contact you'; end if;
   if v_cval = '' or length(v_cval) > 200 then raise exception 'Please enter your contact details'; end if;
   if v_method not in ('smartpac','meetup') then raise exception 'Please choose a delivery method'; end if;
   if v_method = 'smartpac' and (v_address = '' or length(v_address) > 500) then raise exception 'Please enter your delivery address'; end if;
@@ -235,7 +235,7 @@ declare
   v_msg text := btrim(coalesce(p_message, ''));
 begin
   if v_name = '' or length(v_name) > 200 then raise exception 'Please enter your name'; end if;
-  if v_ctype not in ('instagram','telegram','email','phone') then raise exception 'Please choose how we can contact you'; end if;
+  if v_ctype not in ('carousell','telegram','whatsapp','instagram') then raise exception 'Please choose how we can contact you'; end if;
   if v_cval = '' or length(v_cval) > 200 then raise exception 'Please enter your contact details'; end if;
   if v_msg = '' or length(v_msg) > 2000 then raise exception 'Please enter a message (up to 2000 characters)'; end if;
   if (select count(*) from public.enquiries where created_at > now() - interval '10 minutes') >= 60 then

@@ -35,7 +35,7 @@ export function matchSealedProduct(query, products) {
 
 // index rows: {productId, name, groupName}. Prefer products from the matching set, then fall back to all.
 async function findSealed(card, loadSealedIndex) {
-  const category = String(card.language || "").toUpperCase() === "JP" ? 85 : 3;
+  const category = /one\s*piece/i.test(String(card.game || "")) ? 68 : (String(card.language || "").toUpperCase() === "JP" ? 85 : 3);
   const index = (await loadSealedIndex(category)) || [];
   const setTokens = tokens(card.set || card.series || "");
   const inSet = setTokens.size ? index.filter(p => overlap(setTokens, p.groupName) >= 0.6) : [];

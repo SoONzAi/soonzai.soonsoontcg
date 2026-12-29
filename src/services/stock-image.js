@@ -47,6 +47,31 @@ export function filterBySet(card, hits) {
   return hits.filter(c => { const s = nameKey(c.set?.name); return s && (want.includes(s) || s.includes(want) || (promo && s.includes("promo"))); });
 }
 
+// One Piece cards come from optcgapi.com (open CORS, looked up by card code such as OP13-007).
+export const OPTCG = "https://optcgapi.com/api";
+export const isOnePiece = card => /one\s*piece/i.test(String(card?.game || ""));
+export function onePieceCode(code) {
+  const c = String(code || "").trim().toUpperCase();
+  return /^([A-Z]{1,3}\d{2}-\d{3}|P-\d{3})$/.test(c) ? c : "";
+}
+export const onePieceEndpoint = code => `${OPTCG}/${code.startsWith("P-") ? "promos" : "sets"}/card/${encodeURIComponent(code)}/`;
+// Promo numbers can map to several cards, so the listing and the candidate must share a distinctive word.
+const GENERIC_WORDS = new Set(["premium", "card", "collection", "anniversary", "tournament", "edition", "live", "action", "parallel", "promo"]);
+const nameWords = n => String(n || "").toLowerCase().replace(/\([^)]*\)|\[[^\]]*\]/g, " ").split(/[^a-z]+/).filter(w => w.length >= 4 && !GENERIC_WORDS.has(w));
+export function sharesNameWord(a, b) {
+  const wb = new Set(nameWords(b));
+  return nameWords(a).some(w => wb.has(w));
+}
+export function chooseOnePieceImage(card, code, entries) {
+  const list = Array.isArray(entries) ? entries.filter(e => e?.card_image) : [];
+  if (!list.length) return "";
+  const wantParallel = /parallel|alt/i.test(String(card?.name || ""));
+  const isParallel = e => /_p\d/i.test(String(e.card_image_id || ""));
+  const base = list.find(e => String(e.card_image_id || "").toUpperCase() === code);
+  const parallel = list.find(isParallel);
+  return ((wantParallel && parallel) || base || list[0]).card_image;
+}
+
 const IGNORED_NAME_WORDS = /^(ex|gx|v|vmax|vstar|mega|radiant|shining|dark|light|team|rocket)$/;
 
 export function createStockImageFinder({ fetchJson }) {
@@ -115,8 +140,17 @@ export function createStockImageFinder({ fetchJson }) {
     return hit ? `${hit.image}/high.webp` : "";
   }
 
+  async function lookupOnePiece(card) {
+    const code = onePieceCode(card.card_code);
+    if (!code) return "";
+    let entries = await fetchJson(onePieceEndpoint(code));
+    if (code.startsWith("P-") && Array.isArray(entries)) entries = entries.filter(e => sharesNameWord(card.name, e.card_name));
+    return chooseOnePieceImage(card, code, entries);
+  }
+
   // Collectr sometimes omits "(JP)", so the other language is tried too.
   async function findStockImage(card) {
+    if (isOnePiece(card)) return lookupOnePiece(card);
     const first = card.language === "JP" ? "ja" : "en";
     const url = (await lookup(card, first)) || (await lookup(card, first === "ja" ? "en" : "ja"));
     return url;
