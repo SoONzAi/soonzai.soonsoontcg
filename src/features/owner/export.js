@@ -323,7 +323,7 @@ export function register(appContext) {
           <div class="field">
             <input type="file" id="importCsvFile" accept=".csv,text/csv">
           </div>
-          <label class="quality-clean-toggle"><input type="checkbox" id="importKeepWtbPrices" checked><span>Keep my current WTB buying prices (don't overwrite them from this CSV). Pictures and eras still refresh, and new cards still get the CSV price.</span></label>
+          <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateWtbPrices"><span>Also update buying prices of WTB cards already listed from this CSV (leave unticked to keep the prices you set: only new cards are added, and their pictures and eras are refreshed)</span></label>
           <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateExisting"><span>Also update prices of listings already in stock (Available / Reserved) from this CSV's Collectr market price</span></label>
           <button type="button" class="btn-primary" id="importCsvBtn">Import CSV</button>
           <div class="hint" id="importCsvStatus"></div>
@@ -370,7 +370,7 @@ export function register(appContext) {
       const existing = new Set(appContext.cards.map(importKey));
       const existingWtb = new Map(appContext.cards.filter(c => c.availability === "WTB").map(c => [importKey(c), c]));
       const updateExisting = appContext.$("importUpdateExisting")?.checked === true;
-      const keepWtbPrices = appContext.$("importKeepWtbPrices")?.checked === true;
+      const keepWtbPrices = appContext.$("importUpdateWtbPrices")?.checked !== true;
       const existingStock = new Map(appContext.cards.filter(c => ["available", "reserved"].includes(appContext.normalizeFilterValue(c.availability))).map(c => [importKey(c), c]));
       let stockRepriced = 0;
       const btn = appContext.$("importCsvBtn");
