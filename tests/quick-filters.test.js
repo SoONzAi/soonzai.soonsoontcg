@@ -23,3 +23,8 @@ test("Mid-Era filter keeps only Mid-Era cards, and other eras are untouched by i
   assert.equal(matchesEraQuick("midera", {}), false);
   assert.equal(matchesEraQuick("graded", { era: "Modern" }), true);
 });
+
+test("Championship is no longer a Category filter, and an old link to it falls back to All", () => {
+  assert.equal(QUICK_FILTERS.some(f => f.value === "championship"), false);
+  assert.equal(QUICK_VALUES.includes("championship"), false);
+});

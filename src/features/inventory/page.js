@@ -1,5 +1,5 @@
 /** V93 beta: features/inventory/page. Shared dependencies are explicit on appContext. */
-import { QUICK_FILTERS, QUICK_VALUES, quickLabel } from "../../services/quick-filters.js?v=2026-12-30-v12";
+import { QUICK_FILTERS, QUICK_VALUES, quickLabel } from "../../services/quick-filters.js?v=2026-12-30-v13";
 import { defaultSortFor } from "../../services/listing-order.js?v=2026-12-30-v09";
 
 export function register(appContext) {
