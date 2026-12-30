@@ -36,3 +36,12 @@ test("keepPrices: picture and era still refresh, the price is left out of the ch
 test("keepPrices off (the default) still updates the price", () => {
   assert.equal(wtbChanges(row({ price_sgd: 200 }), row({ price_sgd: 240 }), { keepPrices: false }).price_sgd, 240);
 });
+
+import { isPriceUpdateRow } from "../src/services/wtb-import.js";
+test("a CSV row marked Y / Yes / 1 / TRUE in the Update Price column forces its price update", () => {
+  for (const v of ["Y", "y", "Yes", "YES", " 1 ", "true", "TRUE", "update"]) assert.equal(isPriceUpdateRow({ "Update Price": v }), true, v);
+});
+test("blank, N, 0 or a missing column does not", () => {
+  for (const row of [{}, { "Update Price": "" }, { "Update Price": "N" }, { "Update Price": "no" }, { "Update Price": "0" }, { "Update Price": "false" }, { "Update Price": undefined }]) assert.equal(isPriceUpdateRow(row), false, JSON.stringify(row));
+  assert.equal(isPriceUpdateRow(null), false);
+});

@@ -14,3 +14,8 @@ export function wtbChanges(current, incoming, { keepPrices = false } = {}) {
   if (incoming.era && incoming.era !== current.era) patch.era = incoming.era;
   return Object.keys(patch).length ? patch : null;
 }
+
+/** A WTB spreadsheet row marked Y / Yes / 1 / TRUE in its "Update Price" column has its buying price forced on re-import. */
+export function isPriceUpdateRow(row) {
+  return /^(y|yes|1|true|update)$/i.test(String(row?.["Update Price"] ?? "").trim());
+}

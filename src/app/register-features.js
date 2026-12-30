@@ -41,7 +41,7 @@ import { register as register35 } from '../features/owner/lifecycle.js';
 import { register as register36 } from '../features/owner/bulk-price.js?v=2026-12-30-v05';
 import { register as register37 } from '../features/owner/bulk-metadata.js';
 import { register as register38 } from '../features/owner/history.js';
-import { register as register39 } from '../features/owner/export.js?v=2026-12-30-v15';
+import { register as register39 } from '../features/owner/export.js?v=2026-12-30-v16';
 import { register as register40 } from '../features/owner/add.js?v=2026-12-30-v05';
 import { register as register41 } from '../features/cards/details.js?v=2026-12-30-v05';
 import { register as register42 } from '../features/owner/editor.js?v=2026-12-30-v05';

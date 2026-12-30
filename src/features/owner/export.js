@@ -3,7 +3,7 @@ import { findPictureForCard as findPictureForCardService, looksSealed } from "..
 import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v06";
 import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 import { isSealedFormat, sealedFields } from "../../services/sealed.js?v=2026-12-30-v08";
-import { wtbChanges } from "../../services/wtb-import.js?v=2026-12-30-v14";
+import { wtbChanges, isPriceUpdateRow } from "../../services/wtb-import.js?v=2026-12-30-v16";
 
 export function register(appContext) {
   function csvEscape(value) {
@@ -323,7 +323,7 @@ export function register(appContext) {
           <div class="field">
             <input type="file" id="importCsvFile" accept=".csv,text/csv">
           </div>
-          <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateWtbPrices"><span>Also update buying prices of WTB cards already listed from this CSV (leave unticked to keep the prices you set: only new cards are added, and their pictures and eras are refreshed)</span></label>
+          <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateWtbPrices"><span>Also update buying prices of WTB cards already listed from this CSV (leave unticked to keep the prices you set. Rows with Y in the "Update Price" column are still updated; other existing cards keep their price, and only their pictures and eras are refreshed)</span></label>
           <label class="quality-clean-toggle"><input type="checkbox" id="importUpdateExisting"><span>Also update prices of listings already in stock (Available / Reserved) from this CSV's Collectr market price</span></label>
           <button type="button" class="btn-primary" id="importCsvBtn">Import CSV</button>
           <div class="hint" id="importCsvStatus"></div>
@@ -383,7 +383,7 @@ export function register(appContext) {
         const current = card.availability === "WTB" ? existingWtb.get(importKey(card)) : null;
         if (current) {
           await appContext.ensureCardImagesLoaded(current);
-          const patch = wtbChanges(current, card, { keepPrices: keepWtbPrices });
+          const patch = wtbChanges(current, card, { keepPrices: keepWtbPrices && !isPriceUpdateRow(row) });
           if (!patch) unchanged++;
           else {
             const saved = await appContext.updateCardStorage({ ...current, ...patch });
