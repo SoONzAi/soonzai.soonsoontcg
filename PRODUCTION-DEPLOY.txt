@@ -121,3 +121,11 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
     (Booster Box, Booster Pack, Elite Trainer Box, Special Collection, Tin, Bundle, Other) in Rarity. They were being stored as Raw.
   - Run 2026-12-30-v07-SEALED-FORMAT.sql in Supabase: fixes the 8 sealed listings already in stock so the Sealed filter finds them.
     Regenerate any time: node tools/build-sealed-sql.mjs > file.sql
+
+2026-12-30 v10 (card list limit + WTB clean-up)  <- important
+  - BUG FIXED: the server returns at most 1000 rows per request, and the site read the card list in one request. With 1351 cards, the
+    newest ~350 never reached the website or the owner view, and WTB re-imports kept adding copies of cards the import could not see.
+    Both card lists (public and owner) now read every page.
+  - WTB re-import now also refreshes a listing's spreadsheet picture and era (not only the price). It never replaces a picture you uploaded.
+  - Run 2026-12-30-v08-WTB-CLEANUP.sql in Supabase: deletes the old duplicate WTB rows (keeps the newest of each, ~170 rows)
+    and swaps the Zekrom/Reshiram pictures. Do this AFTER the site has redeployed, then re-import assets/wtb.csv once.

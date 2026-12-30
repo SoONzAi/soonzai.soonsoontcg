@@ -6,7 +6,7 @@ import { initialize as initialize3 } from '../features/media/collage.js';
 import { initialize as initialize4 } from '../features/cards/repository.js?v=2026-12-30-v01';
 import { initialize as initialize5 } from '../app/navigation.js';
 import { initialize as initialize6 } from '../features/cards/pricing.js';
-import { initialize as initialize7 } from '../services/catalogue.js?v=2026-09-24-v08';
+import { initialize as initialize7 } from '../services/catalogue.js?v=2026-12-30-v10';
 import { initialize as initialize8 } from '../features/content/giveaways-data.js?v=2026-12-30-v03';
 import { initialize as initialize9 } from '../features/content/showcase-data.js';
 import { initialize as initialize10 } from '../services/analytics.js?v=2026-09-24-v08';

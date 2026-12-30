@@ -3,6 +3,7 @@ import { findPictureForCard as findPictureForCardService, looksSealed } from "..
 import { createStockImageFinder } from "../../services/stock-image.js?v=2026-12-30-v06";
 import { convertFromUsd } from "../../services/fx.js?v=2026-12-30-v05";
 import { isSealedFormat, sealedFields } from "../../services/sealed.js?v=2026-12-30-v08";
+import { wtbChanges } from "../../services/wtb-import.js?v=2026-12-30-v10";
 
 export function register(appContext) {
   function csvEscape(value) {
@@ -376,15 +377,16 @@ export function register(appContext) {
       for (const row of rows) {
         const card = collectrRowToCard(row, rates);
         if (jpSets.has(row["Set"]) && !enSets.has(row["Set"]) && !/promo|miscellaneous/i.test(row["Set"] || "")) card.language = "JP";
-        // Existing WTB listing: refresh its buying price instead of skipping.
+        // Existing WTB listing: refresh its buying price, spreadsheet picture and era instead of skipping.
         const current = card.availability === "WTB" ? existingWtb.get(importKey(card)) : null;
         if (current) {
-          if (card.price_sgd == null) unchanged++;
-          else if (Number(current.price_sgd) !== Number(card.price_sgd)) {
-            await appContext.ensureCardImagesLoaded(current);
-            const saved = await appContext.updateCardStorage({ ...current, price_sgd: card.price_sgd, price_myr: card.price_myr, price_usd: card.price_usd, price: card.price_usd });
+          await appContext.ensureCardImagesLoaded(current);
+          const patch = wtbChanges(current, card);
+          if (!patch) unchanged++;
+          else {
+            const saved = await appContext.updateCardStorage({ ...current, ...patch });
             if (saved) { Object.assign(current, saved); repriced++; } else failed++;
-          } else unchanged++;
+          }
           status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
           continue;
         }
@@ -410,7 +412,7 @@ export function register(appContext) {
         status.textContent = `Importing... ${added + skipped + failed + repriced + unchanged} /${rows.length}`;
       }
       btn.disabled = false;
-      status.textContent = `Done: ${added} added (${stocked} with stock image), ${repriced} WTB prices updated, ${stockRepriced} in-stock prices updated, ${unchanged} unchanged, ${skipped} skipped, ${failed} failed.`;
+      status.textContent = `Done: ${added} added (${stocked} with stock image), ${repriced} WTB listings updated (price, picture or era), ${stockRepriced} in-stock prices updated, ${unchanged} unchanged, ${skipped} skipped, ${failed} failed.`;
       appContext.showToast(`CSV import ${added} added · ${repriced + stockRepriced} repriced`);
     });
 

@@ -63,6 +63,7 @@ export function register(appContext) {
             <div class="wtb-leaflet-links">
               <a href="assets/wtb/buyback-leaflet.png" target="_blank" rel="noopener" download>Open / save the leaflet</a>
             </div>
+            <p class="wtb-leaflet-updated">Prices updated December 29, 2026</p>
           </div>
         </section>
       ` : ""}

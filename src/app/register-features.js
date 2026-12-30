@@ -7,7 +7,7 @@ import { register as register5 } from '../features/cards/repository.js?v=2026-12
 import { register as register6 } from '../app/navigation.js';
 import { register as register7 } from '../ui/notifications.js';
 import { register as register8 } from '../features/cards/pricing.js';
-import { register as register9 } from '../services/catalogue.js?v=2026-09-24-v08';
+import { register as register9 } from '../services/catalogue.js?v=2026-12-30-v10';
 import { register as register10 } from '../features/content/giveaways-data.js?v=2026-12-30-v03';
 import { register as register11 } from '../features/content/showcase-data.js';
 import { register as register12 } from '../services/analytics.js?v=2026-09-24-v08';
@@ -22,7 +22,7 @@ import { register as register19 } from '../features/inventory/filtering.js?v=202
 import { register as register20 } from '../features/cards/related.js?v=2026-09-24-v06';
 import { register as register21 } from '../features/cards/compare.js?v=2026-09-25-v05';
 import { register as register22 } from '../features/cards/tiles.js?v=2026-12-30-v01';
-import { register as register23 } from '../features/inventory/page.js?v=2026-12-30-v09';
+import { register as register23 } from '../features/inventory/page.js?v=2026-12-30-v11';
 import { register as register24 } from '../features/content/giveaways.js';
 import { register as register25 } from '../features/content/showcase.js';
 import { register as register26 } from '../features/content/giveaway-pages.js';
@@ -41,7 +41,7 @@ import { register as register35 } from '../features/owner/lifecycle.js';
 import { register as register36 } from '../features/owner/bulk-price.js?v=2026-12-30-v05';
 import { register as register37 } from '../features/owner/bulk-metadata.js';
 import { register as register38 } from '../features/owner/history.js';
-import { register as register39 } from '../features/owner/export.js?v=2026-12-30-v08';
+import { register as register39 } from '../features/owner/export.js?v=2026-12-30-v10';
 import { register as register40 } from '../features/owner/add.js?v=2026-12-30-v05';
 import { register as register41 } from '../features/cards/details.js?v=2026-12-30-v05';
 import { register as register42 } from '../features/owner/editor.js?v=2026-12-30-v05';

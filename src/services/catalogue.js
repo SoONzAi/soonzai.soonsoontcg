@@ -1,4 +1,6 @@
 /** V93 beta: services/catalogue. Shared dependencies are explicit on appContext. */
+import { fetchAllPages } from "./paging.js?v=2026-12-30-v10";
+
 export function register(appContext){
 function cardMutationReturnColumns(){
     return appContext.cardPublicColumns(appContext.CARD_PUBLIC_COLUMNS_BASE)
@@ -145,10 +147,13 @@ async function fetchPublicCards(){
     for(let attempt=0;attempt<4;attempt++){
       const base=light ? appContext.CARD_PUBLIC_COLUMNS_LIGHT : appContext.CARD_PUBLIC_COLUMNS_BASE;
       const columns=`${base}${includeLanguageDetails ? ",language_details" : ""}${includeSoldAt ? ",sold_at" : ""}`;
-      result=await appContext.supabaseClient
+      // The server returns at most 1000 rows per request, so read every page (oldest first, id breaks ties).
+      result=await fetchAllPages((from,to)=>appContext.supabaseClient
         .from("cards")
         .select(columns)
-        .order("created_at",{ascending:true});
+        .order("created_at",{ascending:true})
+        .order("id",{ascending:true})
+        .range(from,to));
       if(!result.error) break;
 
       if(includeLanguageDetails && appContext.optionalColumnUnavailable(result.error,"language_details")){
@@ -268,7 +273,7 @@ async function loadCards(){
     if(appContext.isOwnerMode()){
       await appContext.probeOwnerCardCapabilities();
 
-      const ownerResult=await appContext.supabaseClient.rpc("get_owner_cards");
+      const ownerResult=await fetchAllPages((from,to)=>appContext.supabaseClient.rpc("get_owner_cards").range(from,to));
       if(!ownerResult.error){
         data=ownerResult.data;
 
