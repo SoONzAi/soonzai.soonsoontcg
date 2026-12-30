@@ -1,4 +1,5 @@
 /** V93 beta: features/inventory/page. Shared dependencies are explicit on appContext. */
+import { QUICK_FILTERS, QUICK_VALUES, quickLabel } from "../../services/quick-filters.js?v=2026-12-30-v12";
 import { defaultSortFor } from "../../services/listing-order.js?v=2026-12-30-v09";
 
 export function register(appContext) {
@@ -11,29 +12,12 @@ export function register(appContext) {
 
     const activeLabel = appContext.$("desktopQuickFiltersActive");
     if (activeLabel) {
-      const labels = {
-        all: "All",
-        graded: "Slabs",
-        raw: "Raw",
-        sealed: "Sealed",
-        championship: "Championship",
-        vintage: "Vintage",
-        trending: "Trending"
-      };
-      activeLabel.textContent = labels[appContext.activeQuickFilter] || "All";
+      activeLabel.textContent = appContext.activeQuickFilter === "all" ? "All" : quickLabel(appContext.activeQuickFilter);
     }
   }
 
   function inventoryQuickFiltersHTML() {
-    return [
-      ["all", "All", "All"],
-      ["graded", "Slabs", "Slabs"],
-      ["raw", "Raw", "Raw"],
-      ["sealed", "Sealed", "Sealed"],
-      ["championship", "Championship", "Champ"],
-      ["vintage", "Vintage", "Vintage"],
-      ["trending", "🔥 Trending", "Trending"]
-    ].map(([value, desktopLabel, mobileLabel]) =>
+    return QUICK_FILTERS.map(({ value, desktop, mobile }) => [value, desktop, mobile]).map(([value, desktopLabel, mobileLabel]) =>
       `<button type="button" class="quick-filter" data-quick="${value}"><span class="quick-filter-label-desktop">${desktopLabel}</span><span class="quick-filter-label-mobile">${mobileLabel}</span></button>`
     ).join("");
   }
@@ -578,7 +562,7 @@ export function register(appContext) {
 
     const scopeMeta = appContext.listingScopeMeta(appContext.listingAvailabilityScope);
     const requestedQuick = appContext.safeUrlFilterText(listingParams.get("quick"), 24);
-    appContext.activeQuickFilter = ["all", "new", "graded", "raw", "sealed", "championship", "vintage", "trending"].includes(requestedQuick)
+    appContext.activeQuickFilter = QUICK_VALUES.includes(requestedQuick)
       ? requestedQuick
       : "all";
     appContext.view.innerHTML = appContext.inventoryPageHTML(scopeMeta, appContext.listingAvailabilityScope);
@@ -692,10 +676,12 @@ export function register(appContext) {
         const key = button.dataset.inventoryGameFamily;
         const bucket = appContext.pillFilterState.game;
         const family = families.find(item => item.key === key);
-        if (key === "all" || (family && inventoryFamilyHasSelection(family))) bucket.clear();
-        else if (family) { bucket.clear(); family.gameValues.forEach(value => bucket.add(value)); }
-        appContext.pillFilterState.series.clear();
+        const wasSelected = !!family && inventoryFamilyHasSelection(family);
+        // Choosing a game starts fresh: search, era, grade, price, category and the rest are all reset first.
+        resetInventoryFilters();
+        if (key !== "all" && family && !wasSelected) family.gameValues.forEach(value => bucket.add(value));
         appContext.updateListingUrlFromControls();
+        syncPillFilterSummary();
         draw();
       }, { signal: inventorySignal }));
       mount.querySelectorAll("[data-inventory-game-series]").forEach(button => button.addEventListener("click", () => {
@@ -908,7 +894,7 @@ export function register(appContext) {
       }[appContext.$("sortBy").value];
       appContext.$("sortByBtn").querySelector("span").textContent = sortLabel;
 
-      const allowedQuick = new Set(["all", "new", "graded", "raw", "sealed", "championship", "vintage", "trending"]);
+      const allowedQuick = new Set(QUICK_VALUES);
       const quick = appContext.safeUrlFilterText(params.get("quick"), 24);
       appContext.activeQuickFilter = allowedQuick.has(quick) ? quick : "all";
 
@@ -2411,7 +2397,8 @@ export function register(appContext) {
 
     appContext.consumeHomeViewAllScrollTarget();
 
-    function clearAllInventoryFilters() {
+    // Puts every search box, filter, sort and shortcut back to its starting value. It does not redraw the grid.
+    function resetInventoryFilters() {
       appContext.$("search").value = "";
       if (appContext.$("mobileInventorySearch")) appContext.$("mobileInventorySearch").value = "";
       if (appContext.$("mobileInventorySearchClear")) appContext.$("mobileInventorySearchClear").hidden = true;
@@ -2451,6 +2438,10 @@ export function register(appContext) {
       appContext.priceShortcut = "";
       appContext.$("priceShortcuts")?.querySelectorAll("button").forEach(btn => btn.classList.remove("active"));
       appContext.syncQuickFilterUI();
+    }
+
+    function clearAllInventoryFilters() {
+      resetInventoryFilters();
       appContext.updateListingUrlFromControls();
       syncPillFilterSummary();
       draw();
@@ -2566,19 +2557,11 @@ export function register(appContext) {
       };
 
       if (appContext.activeQuickFilter && appContext.activeQuickFilter !== "all") {
-        const quickLabels = {
-          graded: "Slabs",
-          raw: "Raw",
-          sealed: "Sealed",
-          championship: "Championship",
-          vintage: "Vintage",
-          trending: "Trending"
-        };
         selections.push({
           kind: "quick",
           id: "quick",
           label: "Category",
-          value: quickLabels[appContext.activeQuickFilter] || appContext.activeQuickFilter
+          value: quickLabel(appContext.activeQuickFilter)
         });
       }
 

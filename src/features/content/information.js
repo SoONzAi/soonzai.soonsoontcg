@@ -22,8 +22,11 @@ function renderAboutPage(){
 
         <h3 class="about-subhead">Browse Our Platforms &amp; Connect</h3>
         <div class="about-links">
-          <a class="about-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span><b>💬 WhatsApp</b><small>@soonsoontcg</small></span><span>↗</span>
+          <a class="about-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
+            <span><b>🇸🇬 Carousell Singapore</b><small>@xsoonx</small></span><span>↗</span>
+          </a>
+          <a class="about-link" href="https://www.tiktok.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span><b>🎵 TikTok</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
           <a class="about-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
             <span><b>📷 Instagram</b><small>@soonsoontcg</small></span><span>↗</span>
@@ -34,11 +37,8 @@ function renderAboutPage(){
           <a class="about-link" href="https://t.me/soonsoontcg" target="_blank" rel="noopener noreferrer">
             <span><b>✈ Telegram</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
-          <a class="about-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
-            <span><b>🇸🇬 Carousell Singapore</b><small>@xsoonx</small></span><span>↗</span>
-          </a>
-          <a class="about-link" href="https://www.tiktok.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span><b>🎵 TikTok</b><small>@soonsoontcg</small></span><span>↗</span>
+          <a class="about-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span><b>💬 WhatsApp</b><small>@soonsoontcg</small></span><span>↗</span>
           </a>
         </div>
 
@@ -72,8 +72,11 @@ function renderContactPage(){
       <div class="panel contact-panel information-page-panel" style="max-width:680px;">
         <h3>SoonSoonTCG</h3>
         <div class="contact-links">
-          <a class="contact-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span>WhatsApp (@soonsoontcg)</span><span class="contact-arrow">↗</span>
+          <a class="contact-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
+            <span>Carousell (@xsoonx)</span><span class="contact-arrow">↗</span>
+          </a>
+          <a class="contact-link" href="https://www.tiktok.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span>TikTok (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
           <a class="contact-link" href="https://www.instagram.com/soonsoontcg/" target="_blank" rel="noopener noreferrer">
             <span>Instagram (@soonsoontcg)</span><span class="contact-arrow">↗</span>
@@ -84,11 +87,8 @@ function renderContactPage(){
           <a class="contact-link" href="https://t.me/soonsoontcg" target="_blank" rel="noopener noreferrer">
             <span>Telegram (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
-          <a class="contact-link" href="https://www.carousell.sg/u/xsoonx/" target="_blank" rel="noopener noreferrer">
-            <span>Carousell (@xsoonx)</span><span class="contact-arrow">↗</span>
-          </a>
-          <a class="contact-link" href="https://www.tiktok.com/@soonsoontcg" target="_blank" rel="noopener noreferrer">
-            <span>TikTok (@soonsoontcg)</span><span class="contact-arrow">↗</span>
+          <a class="contact-link" href="https://wa.me/@soonsoontcg" target="_blank" rel="noopener noreferrer">
+            <span>WhatsApp (@soonsoontcg)</span><span class="contact-arrow">↗</span>
           </a>
         </div>
       </div>

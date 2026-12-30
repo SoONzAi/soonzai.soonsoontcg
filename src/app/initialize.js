@@ -31,7 +31,7 @@ import { initialize as initialize28 } from '../features/owner/image-maintenance.
 import { initialize as initialize29 } from '../features/owner/add.js?v=2026-12-30-v05';
 import { initialize as initialize30 } from '../features/cards/details.js?v=2026-12-30-v05';
 import { initialize as initialize31 } from '../features/owner/editor.js?v=2026-12-30-v05';
-import { initialize as initialize32 } from '../app/theme.js';
+import { initialize as initialize32 } from '../app/theme.js?v=2026-12-30-v12';
 import { initialize as initialize33 } from '../app/startup.js?v=2026-09-24-v08';
 
 export function initializeApp(appContext,runtime){

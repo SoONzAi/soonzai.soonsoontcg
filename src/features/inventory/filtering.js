@@ -1,4 +1,5 @@
 /** V93 beta: features/inventory/filtering. Shared dependencies are explicit on appContext. */
+import { matchesEraQuick } from "../../services/quick-filters.js?v=2026-12-30-v12";
 import { arrangeByPicture, prioritizeWanted, WTB_PRIORITY } from "../../services/listing-order.js?v=2026-12-30-v09";
 
 export function register(appContext) {
@@ -446,6 +447,7 @@ export function register(appContext) {
       if (appContext.activeQuickFilter === "graded" && format !== "Graded") return false;
       if (appContext.activeQuickFilter === "raw" && format !== "Raw") return false;
       if (appContext.activeQuickFilter === "sealed" && format !== "Sealed") return false;
+      if (!matchesEraQuick(appContext.activeQuickFilter, c)) return false;
       if (appContext.activeQuickFilter === "championship" && !appContext.isChampionshipSeries(c.series)) return false;
       if (appContext.activeQuickFilter === "new" && !appContext.isNewCard(c)) return false;
       if (appContext.activeQuickFilter === "vintage" && !(

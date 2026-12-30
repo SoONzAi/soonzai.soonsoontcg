@@ -240,10 +240,8 @@ export function initialize(appContext,runtime){
     appContext.applyTheme(next);
   }
 
-  appContext.$("themeToggle")?.addEventListener("click", toggleTheme);
-  appContext.$("mobileHeaderThemeToggle")?.addEventListener("click", toggleTheme);
-
-  // Global delegation fallback so any theme button anywhere works immediately
+  // One page-wide listener handles every theme button (desktop, mobile header, mobile menu). Do not also attach
+  // listeners to the buttons themselves: the click would toggle twice and cancel itself out.
   document.addEventListener("click", e => {
     const btn = e.target.closest("#themeToggle, .theme-toggle, #mobileHeaderThemeToggle, .mobile-more-theme-toggle");
     if(btn){

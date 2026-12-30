@@ -129,3 +129,9 @@ This file is only a changelog. The one action: run 2026-12-30-v03-CONTACT-ALERT-
   - WTB re-import now also refreshes a listing's spreadsheet picture and era (not only the price). It never replaces a picture you uploaded.
   - Run 2026-12-30-v08-WTB-CLEANUP.sql in Supabase: deletes the old duplicate WTB rows (keeps the newest of each, ~170 rows)
     and swaps the Zekrom/Reshiram pictures. Do this AFTER the site has redeployed, then re-import assets/wtb.csv once.
+
+2026-12-30 v12 (socials order, Mid-Era filter, shop-by-game reset, light mode)
+  - Social links everywhere now go: Carousell, TikTok, Instagram, YouTube, Telegram, WhatsApp.
+  - Category filters gain "Mid-Era" (after Vintage). Link form: #/inventory?quick=midera
+  - Clicking a game tile under "Shop by game" first resets every filter (search, era, grade, price, category, sort), then selects the game.
+  - Light/Dark button fixed: the click was handled twice and cancelled itself out.
