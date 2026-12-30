@@ -1,9 +1,10 @@
-/** What a re-import should change on a WTB listing that already exists (price, spreadsheet picture, era), or null. */
+/** What a re-import should change on a WTB listing that already exists (price, spreadsheet picture, era), or null.
+ *  keepPrices: leave the price the owner has set alone (new cards still get the spreadsheet price). */
 const SHEET_PICTURE = /\/assets\/wtb\//;
 
-export function wtbChanges(current, incoming) {
+export function wtbChanges(current, incoming, { keepPrices = false } = {}) {
   const patch = {};
-  if (incoming.price_sgd != null && Number(current.price_sgd) !== Number(incoming.price_sgd)) {
+  if (!keepPrices && incoming.price_sgd != null && Number(current.price_sgd) !== Number(incoming.price_sgd)) {
     Object.assign(patch, { price_sgd: incoming.price_sgd, price_myr: incoming.price_myr, price_usd: incoming.price_usd, price: incoming.price_usd });
   }
   const have = (current.images || [])[0] || "";

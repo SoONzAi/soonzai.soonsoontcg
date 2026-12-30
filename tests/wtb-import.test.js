@@ -25,3 +25,14 @@ test("a card with no picture gets the spreadsheet one", () => {
 test("era is refreshed when the spreadsheet has a different one", () => {
   assert.deepEqual(wtbChanges(row({ era: "Modern" }), row({ era: "Mid-Era" })), { era: "Mid-Era" });
 });
+
+test("keepPrices: a different spreadsheet price is NOT written over the owner's price", () => {
+  assert.equal(wtbChanges(row({ price_sgd: 200 }), row({ price_sgd: 240 }), { keepPrices: true }), null);
+});
+test("keepPrices: picture and era still refresh, the price is left out of the change", () => {
+  const p = wtbChanges(row({ price_sgd: 200, images: [WTB + "9.jpg"], era: "Modern" }), row({ price_sgd: 240, images: [WTB + "10.jpg"], era: "Mid-Era" }), { keepPrices: true });
+  assert.deepEqual(p, { images: [WTB + "10.jpg"], era: "Mid-Era" });
+});
+test("keepPrices off (the default) still updates the price", () => {
+  assert.equal(wtbChanges(row({ price_sgd: 200 }), row({ price_sgd: 240 }), { keepPrices: false }).price_sgd, 240);
+});
